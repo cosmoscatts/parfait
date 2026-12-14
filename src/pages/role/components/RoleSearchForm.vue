@@ -1,78 +1,86 @@
 <script setup lang="ts">
 import { IconRefresh, IconSearch } from '@arco-design/web-vue/es/icon'
 
-const emit = defineEmits(['fetchData'])
+import { t } from '~/i18n'
+import type { RoleQuery } from '~/server/api/role'
 
-const getBaseFormModel = () => ({
+defineOptions({ name: 'RoleSearchForm' })
+
+const emit = defineEmits<{ 'fetch-data': [query: RoleQuery] }>()
+
+const getBaseFormModel = (): RoleQuery => ({
   name: '',
   createTime: [],
   updateTime: [],
 })
 const formModel = ref(getBaseFormModel())
-const search = () => emit('fetchData', formModel.value)
-const reset = () => formModel.value = getBaseFormModel()
+const search = () => emit('fetch-data', formModel.value)
+function reset() {
+  formModel.value = getBaseFormModel()
+  search()
+}
 
 search()
-
-defineExpose({
-  formModel,
-})
 </script>
 
 <template>
-  <a-row>
-    <a-col :flex="1">
-      <a-form
-        :model="formModel"
-        :label-col-props="{ span: 6 }"
-        :wrapper-col-props="{ span: 18 }"
-        label-align="left"
-      >
-        <a-row :gutter="16">
-          <a-col :xs="12" :lg="8">
-            <a-form-item field="name" label="名称" :hide-label="labelHidden">
-              <a-input
-                v-model="formModel.name"
-                placeholder="请输入名称"
-                allow-clear
-              />
-            </a-form-item>
-          </a-col>
-          <a-col :xs="12" :lg="8">
-            <a-form-item field="createTime" label="创建时间" :hide-label="labelHidden">
-              <a-range-picker
-                v-model="formModel.createTime"
-                w-full
-              />
-            </a-form-item>
-          </a-col>
-          <a-col :xs="12" :lg="8">
-            <a-form-item field="updateTime" label="更新时间" :hide-label="labelHidden">
-              <a-range-picker
-                v-model="formModel.updateTime"
-                w-full
-              />
-            </a-form-item>
-          </a-col>
-        </a-row>
-      </a-form>
-    </a-col>
-    <a-divider class="!h-34px" direction="vertical" />
-    <a-col flex="172px">
-      <a-space :size="18">
-        <a-button type="primary" font-bold @click="search">
+  <a-form
+    :model="formModel"
+    layout="vertical"
+    class="pf-search-form mb-4 pb-4 border-b border-b-solid border-[var(--pf-border-subtle)]"
+    @submit="search"
+  >
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3 items-end">
+      <a-form-item field="name" :label="t('名称')" class="!mb-0">
+        <a-input
+          v-model="formModel.name"
+          :placeholder="t('请输入名称')"
+          allow-clear
+          @press-enter="search"
+        />
+      </a-form-item>
+
+      <a-form-item field="createTime" :label="t('创建时间')" class="!mb-0">
+        <a-range-picker
+          v-model="formModel.createTime"
+          value-format="YYYY-MM-DD"
+          class="w-full"
+        />
+      </a-form-item>
+
+      <a-form-item field="updateTime" :label="t('更新时间')" class="!mb-0">
+        <a-range-picker
+          v-model="formModel.updateTime"
+          value-format="YYYY-MM-DD"
+          class="w-full"
+        />
+      </a-form-item>
+
+      <div class="flex items-center gap-2 lg:justify-end">
+        <a-button type="primary" @click="search">
           <template #icon>
             <IconSearch />
           </template>
-          搜索
+          {{ t('搜索') }}
         </a-button>
-        <a-button font-bold @click="reset">
+        <a-button @click="reset">
           <template #icon>
             <IconRefresh />
           </template>
-          重置
+          {{ t('重置') }}
         </a-button>
-      </a-space>
-    </a-col>
-  </a-row>
+      </div>
+    </div>
+  </a-form>
 </template>
+
+<style scoped>
+.pf-search-form :deep(.arco-form-item-label-col) {
+  margin-bottom: 4px;
+}
+
+.pf-search-form :deep(.arco-form-item-label) {
+  font-size: 12.5px;
+  color: var(--pf-text-2);
+}
+</style>

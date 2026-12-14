@@ -1,201 +1,187 @@
 <script setup lang="ts">
-import { IconFolder, IconPlus, IconSubscribe } from '@arco-design/web-vue/es/icon'
+import { IconFolder, IconLineHeight, IconPlus, IconRefresh, IconSubscribe } from '@arco-design/web-vue/es/icon'
 import type { TreeNodeData } from '@arco-design/web-vue'
+
+import { roleLabel } from '~/i18n/demo'
+import { labelOf, t } from '~/i18n'
+import { columns as baseColumns } from './columns'
+import type { RoleQuery } from '~/server/api/role'
+import { ADMIN_ROLE_ID } from '~/server/demo'
+import type { Menu, Role } from '~/types'
+
 import RoleSearchForm from './components/RoleSearchForm.vue'
 import RoleModal from './components/RoleModal.vue'
-import { columns } from './columns'
-import type { Menu, Pagination, Role } from '~/types'
+
+defineOptions({ name: 'RolePage' })
+
+type TableDensity = 'mini' | 'small' | 'medium' | 'large'
 
 const authStore = useAuthStore()
-const { loading, startLoading, endLoading } = useLoading()
-const basePagination: Pagination = {
-  current: 1,
-  pageSize: 10,
-}
-const pagination = reactive({
-  ...basePagination,
-})
-let tabledata = $ref<Role[]>([])
+const { records, pagination, loading, search, loadPage, formatRowIndex } = usePagedList<Role, RoleQuery>(RoleApi.fetchRoleList)
+const { saving, modalVisible, submit } = useRecordEditor()
+const modalType = ref<'add' | 'edit'>('add')
+const selectedRole = ref<Role>({})
+const columns = computed(() => baseColumns.map(column => ({ ...column, title: labelOf(column.title) })))
+const density = ref<TableDensity>('medium')
 
-interface FetchQuery extends Pagination {
-  name?: string
-  createTime?: [string, string]
-  updateTime?: [string, string]
-}
+const densityOptions: { label: string; value: TableDensity }[] = [
+  { label: '紧凑', value: 'small' },
+  { label: '默认', value: 'medium' },
+  { label: '宽松', value: 'large' },
+]
 
-function fetchRoleData(params: FetchQuery) {
-  params = { ...basePagination, ...params }
-  startLoading()
-  RoleApi
-    .fetchRoleList(params)
-    .then(({ data: { records = [], total } }) => {
-      tabledata = records
-      pagination.current = params.current
-      pagination.total = total
-    })
-    .finally(() => useTimeoutFn(endLoading, 500))
-}
-
-const refSearchForm = ref()
-function onPageChange(current: number) {
-  if (!refSearchForm.value) return
-  const params = JSON.parse(JSON.stringify(refSearchForm.value.formModel))
-  fetchRoleData({ ...params, current })
-}
-function formatRowIndex(idx: number) {
-  const { current, pageSize } = pagination
-  return (current - 1) * pageSize + idx + 1
-}
-
-function deleteRole({ id, name = '' }: Role) {
-  if (id === authStore.user?.roleId) {
-    Message.error('当前登录用户所属角色不可删除')
-    return
+const menus = shallowRef<Menu[]>([])
+const menuTreeData = computed(() => menus.value.map(toTreeNode))
+function toTreeNode(menu: Menu): TreeNodeData {
+  return {
+    key: menu.id,
+    title: labelOf(menu.title),
+    icon: () => h(menu.children ? IconFolder : IconSubscribe),
+    children: menu.children?.map(toTreeNode),
   }
-  const content = name === ''
-    ? '确定要删除该角色吗?'
-    : `确定要删除角色 (${name}) 吗?`
+}
+
+MenuApi.fetchMenuList().then(({ data }) => menus.value = data)
+
+function showModal(type: 'add' | 'edit', record: Role = {}) {
+  modalType.value = type
+  selectedRole.value = record
+  modalVisible.value = true
+}
+
+async function saveRole(data: Role) {
+  const adding = modalType.value === 'add'
+  const save = adding ? RoleApi.addRole : RoleApi.updateRole
+  if (await submit(() => save(data), t('保存成功'))) {
+    await loadPage(adding ? 1 : pagination.current)
+  }
+}
+
+function deleteRole({ id, name }: Role) {
   Modal.info({
-    title: '删除确认',
-    content,
+    title: t('删除确认'),
+    content: t('确定要删除角色「{name}」吗？', { name: name ?? '' }),
     hideCancel: false,
-    onOk: () => {
-      RoleApi
-        .deleteRole({ id })
-        .then(({ code, message }) => {
-          if (code !== 0) {
-            Message.error(message || '角色删除失败')
-            return
-          }
-          Message.success('角色删除成功')
-          onPageChange(pagination.current)
-        })
+    onOk: async () => {
+      if (await submit(() => RoleApi.deleteRole({ id }), t('删除成功'))) {
+        await loadPage(pagination.current)
+      }
     },
   })
-}
-
-let menuTreeData = $ref<TreeNodeData[]>()
-function fetchMenuTreeData() {
-  MenuApi
-    .fetchMenuList()
-    .then(({ data }) => {
-      menuTreeData = data.map((i: Menu) => ({
-        key: i.id,
-        title: i.title,
-        icon: () => h(IconFolder),
-        children: i.children?.map((j: Menu) => ({
-          key: j.id,
-          title: j.title,
-          icon: () => h(IconSubscribe),
-        })) || [],
-      } as unknown as TreeNodeData)) || []
-    })
-}
-fetchMenuTreeData()
-
-const router = useRouter()
-
-let modalVisible = $ref(false)
-let modalType = $ref<'add' | 'edit'>('add')
-let selectedRole = $ref<Role>({})
-
-function showModal(type: 'add' | 'edit', role = {}) {
-  modalType = type
-  selectedRole = role
-  modalVisible = true
-}
-
-const refModal = ref()
-async function saveRole(data: Role) {
-  const { addRole: add, updateRole: update } = RoleApi
-  const fn = [add, update][Number(modalType === 'edit')]
-  fn(data)
-    .then(({ code, message }) => {
-      if (code !== 0) {
-        Message.error(message || '保存失败')
-        return
-      }
-      Message.success('保存成功')
-      useTimeoutFn(() => {
-        modalVisible = false
-        onPageChange(pagination.current)
-        if (
-          modalType === 'edit'
-          && authStore.user?.roleId === data.id
-          && checkRoleMenuListChanged(data)
-        ) {
-          Message.warning('当前角色权限发生改变, 请重新登录')
-          router.push('/login')
-          authStore.logout()
-        }
-      }, 500)
-    })
-    .finally(() => refModal.value?.endLoading())
-}
-
-function checkRoleMenuListChanged(newRole: Role) {
-  const originMenuIdList = authStore.menus.map(i => i.id)
-  if (originMenuIdList.length !== newRole.menuIdList!.length) return true
-  let changed = false
-  let idx = 0
-  const checkList = newRole.menuIdList!
-  while (!changed && idx < checkList.length) {
-    if (!originMenuIdList.includes(checkList[idx])) {
-      changed = true
-      break
-    }
-    idx++
-  }
-  return changed
 }
 </script>
 
 <template>
-  <div>
-    <a-card title="查询角色">
-      <template #extra>
-        <a-button type="text" size="small" font-bold @click="showModal('add')">
-          <template #icon>
-            <IconPlus />
-          </template>
-          添加
-        </a-button>
+  <div class="max-w-1440px mx-auto">
+    <a-card :bordered="true">
+      <template #title>
+        <div class="flex items-center gap-2.5">
+          <span class="text-15px font-semibold text-[var(--pf-text-1)]">{{ t('查询角色') }}</span>
+          <span class="pf-tabular text-12px px-2 py-0.5 rounded-full bg-[var(--pf-bg-subtle)] text-[var(--pf-text-3)]">
+            {{ t('{count} 条', { count: pagination.total }) }}
+          </span>
+        </div>
       </template>
-      <RoleSearchForm ref="refSearchForm" @fetch-data="fetchRoleData" />
+
+      <template #extra>
+        <div class="flex items-center gap-2">
+          <a-tooltip :content="t('刷新列表')">
+            <a-button size="small" :aria-label="t('刷新列表')" @click="loadPage(pagination.current)">
+              <template #icon>
+                <IconRefresh />
+              </template>
+            </a-button>
+          </a-tooltip>
+          <a-dropdown @select="(val) => density = val as TableDensity">
+            <a-tooltip :content="t('表格密度')">
+              <a-button size="small" :aria-label="t('表格密度')">
+                <template #icon>
+                  <IconLineHeight />
+                </template>
+              </a-button>
+            </a-tooltip>
+            <template #content>
+              <a-doption
+                v-for="item in densityOptions"
+                :key="item.value"
+                :value="item.value"
+                :class="{ 'text-primary font-medium': density === item.value }"
+              >
+                {{ labelOf(item.label) }}
+              </a-doption>
+            </template>
+          </a-dropdown>
+          <a-button type="primary" size="small" @click="showModal('add')">
+            <template #icon>
+              <IconPlus />
+            </template>
+            {{ t('添加') }}
+          </a-button>
+        </div>
+      </template>
+
+      <RoleSearchForm @fetch-data="search" />
+
       <a-table
         row-key="id"
+        :size="density"
         :loading="loading"
         :columns="columns"
-        :data="tabledata"
+        :scroll="{ minWidth: 1000 }"
+        :data="records"
         :bordered="false"
-        :pagination="pagination.total! > pagination.pageSize ? pagination : false"
-        @page-change="onPageChange"
+        :pagination="pagination.total > pagination.pageSize ? { ...pagination, showTotal: true } : false"
+        @page-change="loadPage"
       >
         <template #id="{ rowIndex }">
-          {{ formatRowIndex(rowIndex) }}
+          <span class="pf-tabular text-[var(--pf-text-3)]">{{ formatRowIndex(rowIndex) }}</span>
         </template>
         <template #name="{ record }">
-          <span text-primary font-bold>{{ record.name ?? '无' }}</span>
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="font-medium text-[var(--pf-text-1)] truncate">{{ roleLabel(record.name, record.id) || t('无') }}</span>
+            <a-tag v-if="record.id === ADMIN_ROLE_ID" size="small" color="arcoblue" class="shrink-0">
+              {{ t('内置') }}
+            </a-tag>
+            <a-tag v-else-if="record.id === authStore.user?.roleId" size="small" color="green" class="shrink-0">
+              {{ t('当前') }}
+            </a-tag>
+          </div>
+        </template>
+        <template #description="{ record }">
+          <span class="text-[var(--pf-text-2)]">{{ roleLabel(record.description, record.id) || '-' }}</span>
+        </template>
+        <template #menuIdList="{ record }">
+          <span class="pf-tabular text-12.5px px-2 py-0.5 rounded bg-[var(--pf-bg-subtle)] text-[var(--pf-text-2)]">
+            {{ t('{count} 项页面', { count: record.menuIdList?.length ?? 0 }) }}
+          </span>
         </template>
         <template #createTime="{ record }">
-          {{ formatDate(record.createTime) }}
+          <span class="pf-tabular text-12.5px text-[var(--pf-text-3)] whitespace-nowrap">
+            {{ formatDate(record.createTime) }}
+          </span>
         </template>
         <template #updateTime="{ record }">
-          {{ formatDate(record.updateTime) }}
+          <span class="pf-tabular text-12.5px text-[var(--pf-text-3)] whitespace-nowrap">
+            {{ formatDate(record.updateTime) }}
+          </span>
         </template>
         <template #action="{ record }">
-          <a-button type="text" size="small" font-bold @click="showModal('edit', record)">
-            编辑
-          </a-button>
-          <a-button type="text" size="small" font-bold @click="deleteRole(record)">
-            删除
-          </a-button>
+          <div class="inline-flex items-center justify-end gap-1 whitespace-nowrap">
+            <a-button type="text" size="mini" class="!px-1" @click="showModal('edit', record)">
+              {{ t('编辑') }}
+            </a-button>
+            <span class="w-1px h-12px bg-[var(--pf-border)]" />
+            <a-button type="text" status="danger" size="mini" class="!px-1" @click="deleteRole(record)">
+              {{ t('删除') }}
+            </a-button>
+          </div>
         </template>
       </a-table>
     </a-card>
+
     <RoleModal
-      ref="refModal"
       v-model:visible="modalVisible"
+      :saving="saving"
       :type="modalType"
       :role="selectedRole"
       :menu-tree-data="menuTreeData"

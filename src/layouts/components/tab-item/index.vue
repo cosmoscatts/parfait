@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
+import type { Tab } from '~/types'
+
 import TabButton from './TabButton.vue'
 import TabChrome from './TabChrome.vue'
 import TabContextMenu from './TabContextMenu.vue'
-import type { Tab } from '~/types'
+
+defineOptions({ name: 'TabItem' })
 
 const {
   index,
@@ -26,7 +30,7 @@ const tabStore = useTabStore()
 
 function handleCloseTab() {
   if (tabs.length === 1) {
-    Message.warning('已经是最后一个标签了')
+    Message.warning(t('已经是最后一个标签了'))
     return
   }
   const currentTab = tabs[index]
@@ -35,21 +39,33 @@ function handleCloseTab() {
     .removeOneTab(currentTab)
     .then(() => {
       if (currentTab.path === route.path) {
-        const latest = tabs.slice(-1)[0] // 找到最后一个
+        const latest = tabs.slice(-1)[0]
         router.push(latest?.path ?? '/')
       }
     })
+}
+
+function handleAuxClick(event: MouseEvent) {
+  if (event.button === 1) {
+    event.preventDefault()
+    handleCloseTab()
+  }
 }
 </script>
 
 <template>
   <a-dropdown trigger="contextMenu" position="br">
-    <RouterLink :to="{ path }">
+    <RouterLink
+      :to="{ path }"
+      class="no-underline"
+      @auxclick="handleAuxClick"
+    >
       <TabButton v-if="!chrome" v-bind="{ title, active }">
         <template #close>
           <span
-            i-ri-close-fill hover="i-carbon-close-filled" ml-1
-            @click.prevent="handleCloseTab"
+            i-ri-close-fill
+            class="ml-1.5 text-13px opacity-55 transition-opacity hover:opacity-100"
+            @click.prevent.stop="handleCloseTab"
           />
         </template>
       </TabButton>
@@ -57,9 +73,10 @@ function handleCloseTab() {
       <TabChrome v-else v-bind="{ title, active, last: index === tabs.length - 1 }">
         <template #close>
           <span
-            i-ri-close-fill hover="i-carbon-close-filled" ml-1 z-2
-            :class="{ '!text-[rgb(var(--primary-6))]': active }"
-            @click.prevent="handleCloseTab"
+            i-ri-close-fill
+            class="ml-1.5 z-2 text-13px opacity-55 transition-opacity hover:opacity-100"
+            :class="{ '!text-primary opacity-80': active }"
+            @click.prevent.stop="handleCloseTab"
           />
         </template>
       </TabChrome>

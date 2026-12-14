@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { IconUp } from '@arco-design/web-vue/es/icon'
+
+import { t } from '~/i18n'
 import { APP_LAYOUT_PARAMS as PARAMS } from '~/config'
+
+defineOptions({ name: 'BackTop' })
 
 defineProps<{ targetContainer: string }>()
 </script>
@@ -10,20 +14,17 @@ defineProps<{ targetContainer: string }>()
     :target-container="targetContainer"
     :visible-height="PARAMS.backTopvisibilityHeight"
   >
-    <a-button
-      fixed
-      shadow-md
+    <button
+      type="button"
+      :aria-label="t('返回顶部')"
+      class="fixed z-900 w-38px h-38px rounded-full flex-center cursor-pointer transition-all duration-150 bg-[var(--pf-bg-elevated)] text-[var(--pf-text-2)] border border-solid border-[var(--pf-border)] hover:text-primary hover:border-primary_border"
       :style="{
-        boxShadow: '0 2px 12px #0000001a',
-        background: 'var(--color-bg-5)',
-        border: '1px solid var(--color-fill-3)',
+        boxShadow: 'var(--pf-shadow-sm)',
         right: `${PARAMS.backTopRight}px`,
         bottom: `${PARAMS.backTopBottom}px`,
       }"
-      size="large"
-      shape="circle"
     >
-      <IconUp :stroke-width="8" />
-    </a-button>
+      <IconUp :size="16" />
+    </button>
   </a-back-top>
 </template>

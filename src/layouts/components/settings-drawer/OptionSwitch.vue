@@ -1,29 +1,25 @@
 <script setup lang="ts">
+defineOptions({ name: 'OptionSwitch' })
+
 defineProps<{
   name?: string
-  modelValue: boolean
   disabled?: boolean
 }>()
-defineEmits(['update:model-value'])
-
-const SWITCH_COLOR = {
-  checked: 'rgb(var(--primary-6))',
-  unchecked: 'rgb(var(--gray-6))',
-}
+const modelValue = defineModel<boolean>({ required: true })
 </script>
 
 <template>
-  <div flex-y-center justify-between my-3>
-    <span>
+  <div class="flex items-center justify-between py-2.5 gap-3">
+    <span
+      class="text-13px transition-colors"
+      :class="disabled ? 'text-[var(--pf-text-4)]' : 'text-[var(--pf-text-1)]'"
+    >
       {{ name }}
     </span>
     <a-switch
-      type="round"
-      :model-value="modelValue"
+      v-model="modelValue"
+      size="small"
       :disabled="disabled"
-      :checked-color="SWITCH_COLOR.checked"
-      :unchecked-color="SWITCH_COLOR.unchecked"
-      @change="(value) => $emit('update:model-value', value)"
     />
   </div>
 </template>

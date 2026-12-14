@@ -1,18 +1,20 @@
+import { cloneDeep } from 'lodash-es'
+
 interface AbsG {
   // Is
 
-  isString: (p: any) => p is string
-  isNumber: (p: any) => p is number
-  isBoolean: (p: any) => p is boolean
-  isObject: (p: any) => boolean
-  isArray: (p?: any) => p is any[]
-  isUndefined: (p: any) => p is undefined
-  isNull: (p: any) => p is null
+  isString: (p: unknown) => p is string
+  isNumber: (p: unknown) => p is number
+  isBoolean: (p: unknown) => p is boolean
+  isObject: (p: unknown) => boolean
+  isArray: (p?: unknown) => p is unknown[]
+  isUndefined: (p: unknown) => p is undefined
+  isNull: (p: unknown) => p is null
 
   // Clone
 
-  clone: <T = any>(obj: T) => T
-  deepClone: <T = any>(obj: T) => T
+  clone: <T>(obj: T) => T
+  deepClone: <T>(obj: T) => T
 
   // Number
 
@@ -24,50 +26,50 @@ interface AbsG {
 
   // Object
 
-  emptyObj: <T = any>(obj?: T | null) => boolean
+  emptyObj: <T>(obj?: T | null) => boolean
   assignObj: <S extends object, T extends object>(source: S, target: T) => void
 
   // Array
 
-  emptyArray: <T = any>(list?: T[] | null) => boolean
+  emptyArray: <T>(list?: T[] | null) => boolean
 }
 
 export const G: AbsG = {
-  isString(p: any): p is string {
+  isString(p: unknown): p is string {
     return typeof p === 'string'
   },
 
-  isNumber(p: any): p is number {
+  isNumber(p: unknown): p is number {
     return typeof p === 'number'
   },
 
-  isBoolean(p: any): p is boolean {
+  isBoolean(p: unknown): p is boolean {
     return typeof p === 'boolean'
   },
 
-  isObject(p: any) {
+  isObject(p: unknown) {
     if (!p) return false
     return typeof p === 'object' && Array.isArray(p) === false
   },
 
-  isArray(p?: any): p is any[] {
+  isArray(p?: unknown): p is unknown[] {
     return Array.isArray(p)
   },
 
-  isUndefined(p: any): p is undefined {
+  isUndefined(p: unknown): p is undefined {
     return typeof p === 'undefined'
   },
 
-  isNull(p: any): p is null {
+  isNull(p: unknown): p is null {
     return p === null
   },
 
-  clone<T = any>(obj: T): T {
+  clone<T>(obj: T): T {
     return JSON.parse(JSON.stringify(obj)) as T
   },
 
-  deepClone<T = any>(obj: T): T {
-    return lodash.cloneDeep<T>(obj)
+  deepClone<T>(obj: T): T {
+    return cloneDeep<T>(obj)
   },
 
   randomNumber([min = 0, max = 1]: [number | undefined, number | undefined]) {
@@ -80,9 +82,8 @@ export const G: AbsG = {
     return (str ?? '') === ''
   },
 
-  emptyObj<T = any>(obj?: T | null): boolean { // 判断对象属性是否为空
-    if (!obj) return false
-    return Object.keys(obj).length > 0
+  emptyObj<T>(obj?: T | null): boolean { // 判断对象属性是否为空
+    return obj == null || Object.keys(obj).length === 0
   },
 
   assignObj<S extends object, T extends object>(
@@ -96,8 +97,7 @@ export const G: AbsG = {
     })
   },
 
-  emptyArray<T = any>(list?: T[] | null) { // 判断集合是否为空
-    if (!list) return false
-    return list.length > 0
+  emptyArray<T>(list?: T[] | null) { // 判断集合是否为空
+    return !list?.length
   },
 }

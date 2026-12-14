@@ -1,4 +1,4 @@
-import type { AxiosInstance, AxiosRequestConfig } from 'axios'
+import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
 import { createAxios } from './axios'
 import { Token } from './token'
 import type {
@@ -17,16 +17,26 @@ const createHeaders = () => {
     : {}
 }
 
-const handleUrlParams = (params?: AnyObject | AnyObject[]) => {
-  if (!params) return ''
-  if (!G.isArray(params)) params = [params]
-  let paramStr = ''
-  for (const [k, v] of params.flatMap((i: AnyObject) => Object.entries(i))) {
-    if (!v || (G.isArray(v) && G.emptyArray(v))) continue
-    const values = G.isArray(v) ? [...v] : [v]
-    values.forEach(i => paramStr += `&${encodeURIComponent(k)}=${encodeURIComponent(i as string)}`)
+function withParams(url: string, params?: AnyObject | AnyObject[]) {
+  if (!params) return url
+  const entries = new URLSearchParams()
+  for (const group of Array.isArray(params) ? params : [params]) {
+    for (const [key, value] of Object.entries(group)) {
+      for (const item of Array.isArray(value) ? value : [value]) {
+        if (item != null && item !== '') entries.append(key, String(item))
+      }
+    }
   }
-  return `?${paramStr.slice(1)}`
+  if (!entries.size) return url
+  const index = url.indexOf('#')
+  const base = index < 0 ? url : url.slice(0, index)
+  const hash = index < 0 ? '' : url.slice(index)
+  const separator = base.endsWith('?') || base.endsWith('&') ? '' : base.includes('?') ? '&' : '?'
+  return base + separator + entries.toString() + hash
+}
+
+function unwrapResult<T>({ data: { code, data, message } }: AxiosResponse<Result<T>>): Result<T> {
+  return { code, data, message }
 }
 
 export class BaseRequest {
@@ -40,23 +50,23 @@ export class BaseRequest {
   }
 
   get<T>(url: string, { params }: GetParams) {
-    url += handleUrlParams(params)
-    return this.axios.get<T, Result<T>>(url)
+    url = withParams(url, params)
+    return this.axios.get<Result<T>>(url).then(unwrapResult)
   }
 
   post<T>(url: string, { params, body = {} }: PostParams) {
-    url += handleUrlParams(params)
-    return this.axios.post<T, Result<T>>(url, body)
+    url = withParams(url, params)
+    return this.axios.post<Result<T>>(url, body).then(unwrapResult)
   }
 
   put<T>(url: string, { params, body = {} }: PutParams) {
-    url += handleUrlParams(params)
-    return this.axios.put<T, Result<T>>(url, body)
+    url = withParams(url, params)
+    return this.axios.put<Result<T>>(url, body).then(unwrapResult)
   }
 
   delete<T>(url: string, { params }: DeleteParams) {
-    url += handleUrlParams(params)
-    return this.axios.delete<T, Result<T>>(url)
+    url = withParams(url, params)
+    return this.axios.delete<Result<T>>(url).then(unwrapResult)
   }
 }
 

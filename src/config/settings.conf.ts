@@ -17,7 +17,7 @@ interface ConfigSettings {
   primaryColor: string
 
   cacheTabs: boolean
-  tabShapeStyle: 'default' | 'chrome'
+  tabShapeStyle: 'button' | 'chrome'
 }
 
 export type Settings = ConfigSettings & ExtraSettings
@@ -43,7 +43,7 @@ export const APP_SETTINGS: Settings = {
   //  - | 'fade-scale' | 'zoom-fade' | 'zoom-out' |
   animationMode: 'fade-slide',
 
-  primaryColor: '#377BB5',
+  primaryColor: 'arcoblue',
 
   cacheTabs: true,
   tabShapeStyle: 'chrome',

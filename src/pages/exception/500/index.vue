@@ -1,31 +1,19 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
+
+defineOptions({ name: 'Error500Page' })
+
 const router = useRouter()
-function back() {
-  router.push('/')
-}
-function reTry() {
-  router.back()
-}
 </script>
 
 <template>
-  <div hw-screen flex-center>
-    <a-result status="500" subtitle="您可以选择重试或者返回" class="mb-1/10">
-      <template #title>
-        <div text-32px>
-          服务器开小差了...
-        </div>
-      </template>
-      <template #extra>
-        <a-space>
-          <a-button type="secondary" @click="reTry">
-            重试
-          </a-button>
-          <a-button type="primary" @click="back">
-            返回
-          </a-button>
-        </a-space>
-      </template>
-    </a-result>
-  </div>
+  <ExceptionState
+    code="500"
+    :title="t('服务器开小差了...')"
+    :description="t('页面加载遇到临时异常，您可以稍后重试或返回首页。')"
+    :show-retry="true"
+    @retry="router.back()"
+    @back="router.push('/')"
+    @home="router.push('/')"
+  />
 </template>

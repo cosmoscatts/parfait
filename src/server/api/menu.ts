@@ -1,17 +1,12 @@
-import type { Menu, Result } from '~/types'
 import { APP_MENU } from '~/config'
+import { menusFor, readDemo, success } from '../demo'
 
 export const MenuApi = {
-  fetchMenuList() {
-    return new Promise<Result<Menu[]>>((resolve) => {
-      resolve({
-        code: 0,
-        data: APP_MENU.defaultMenus,
-        message: '',
-      })
-    })
+  async fetchMenuList() {
+    return success(APP_MENU.defaultMenus)
   },
-  fetchMenuListByRoleId(_params: Record<string, number>) {
-    // return useRequest.get('/menuApi/menus', { urlParams: params }) as unknown as Promise<Result<Menu[]>>
+  async fetchMenuListByRoleId({ roleId }: { roleId: number }) {
+    const role = readDemo().roles.find(item => item.id === roleId)
+    return success(menusFor(role?.menuIdList ?? []))
   },
 }

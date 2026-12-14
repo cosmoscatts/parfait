@@ -6,14 +6,14 @@ export interface AnyObject {
   [key: string]: unknown
 }
 
-export interface Result<T = any> {
+export interface Result<T = unknown> {
   code: number
   data: T
   message?: string
 }
 
-export interface PageData<T = any> {
-  [key: string]: any
+export interface PageData<T = unknown> {
+  current?: number
   records: T[]
   total: number
 }
@@ -32,14 +32,12 @@ export interface HttpParams extends AnyObject {
   params?: T
 }
 
-export interface GetParams extends HttpParams {}
+export type GetParams = HttpParams
 
 export interface PostParams extends HttpParams {
   body?: T
 }
 
-export interface PutParams extends HttpParams {
-  body?: T
-}
+export type PutParams = PostParams
 
-export interface DeleteParams extends HttpParams {}
+export type DeleteParams = HttpParams

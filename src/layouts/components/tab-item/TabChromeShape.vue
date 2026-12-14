@@ -7,6 +7,8 @@ import {
 } from './constants'
 import { useMixinColor } from '~/utils'
 
+defineOptions({ name: 'TabChromeShape' })
+
 const {
   hover = false,
   active = false,

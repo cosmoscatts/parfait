@@ -1,41 +1,44 @@
 <script setup lang="ts">
 import { IconSkin } from '@arco-design/web-vue/es/icon'
-import SettingsDrawer from './settings-drawer/index.vue'
+
+import { t } from '~/i18n'
 import { APP_LAYOUT_PARAMS as PARAMS } from '~/config'
 
-const LOADING_INTERVAL = 1000
+import SettingsDrawer from './settings-drawer/index.vue'
+
+defineOptions({ name: 'TheSettings' })
 
 const uiStore = useUiStore()
-const refButton = ref()
-const hover = useElementHover(refButton)
-let showSettingsDrawer = $ref(false)
+const refButton = useTemplateRef('refButton')
+const hover = useElementHover(() => refButton.value?.$el)
+const showSettingsDrawer = ref(false)
+
 function saveCurrentSettings() {
-  Message.loading('正在更新配置')
-  useTimeoutFn(() => {
-    uiStore.applyCopySettings()
-    Message.clear()
-    Message.success('应用成功')
-    showSettingsDrawer = false
-  }, LOADING_INTERVAL)
+  uiStore.applyCopySettings()
+  showSettingsDrawer.value = false
+  Message.success(t('应用成功'))
 }
 </script>
 
 <template>
-  <div fixed :style="{ right: `${PARAMS.settingsDrawerRight}px`, bottom: `${PARAMS.settingsDrawerBottom}px` }" z-1000>
+  <div
+    class="fixed z-900"
+    :style="{
+      right: `${PARAMS.settingsDrawerRight}px`,
+      bottom: `${PARAMS.settingsDrawerBottom}px`,
+    }"
+  >
     <a-button
       v-if="!showSettingsDrawer"
       ref="refButton"
       size="large"
       :shape="hover ? 'round' : 'circle'"
-      :style="{
-        boxShadow: '0 2px 12px #0000001a',
-        background: 'var(--color-bg-5)!important',
-        border: '1px solid var(--color-fill-3)!important',
-      }"
+      :aria-label="t('页面风格设置')"
+      class="pf-settings-trigger"
       @click="showSettingsDrawer = true; hover = false"
     >
       <IconSkin />
-      <span v-if="hover" ml-2>页面风格</span>
+      <span v-if="hover" class="ml-1.5 text-13px font-medium">{{ t('页面风格') }}</span>
     </a-button>
   </div>
 
@@ -45,20 +48,37 @@ function saveCurrentSettings() {
     unmount-on-close
   >
     <template #title>
-      页面风格设置
+      <div class="flex flex-col">
+        <span class="text-15px font-semibold text-[var(--pf-text-1)]">{{ t('页面风格设置') }}</span>
+        <span class="text-12px font-normal text-[var(--pf-text-3)] mt-0.5">{{ t('调整布局、主题色与交互偏好') }}</span>
+      </div>
     </template>
 
     <SettingsDrawer v-if="showSettingsDrawer" />
 
     <template #footer>
-      <a-space direction="vertical" fill>
+      <div class="grid grid-cols-2 gap-2.5 w-full">
+        <a-button long @click="uiStore.resetCopySettings">
+          {{ t('重置当前配置') }}
+        </a-button>
         <a-button type="primary" long @click="saveCurrentSettings">
-          <span text="dark dark:white" font-bold>应用当前配置</span>
+          {{ t('应用当前配置') }}
         </a-button>
-        <a-button type="primary" status="warning" long @click="uiStore.resetCopySettings">
-          <span text="dark dark:white" font-bold>重置当前配置</span>
-        </a-button>
-      </a-space>
+      </div>
     </template>
   </a-drawer>
 </template>
+
+<style scoped>
+.pf-settings-trigger {
+  box-shadow: var(--pf-shadow-sm);
+  background: var(--pf-bg-elevated) !important;
+  border: 1px solid var(--pf-border) !important;
+  color: var(--pf-text-1) !important;
+}
+
+.pf-settings-trigger:hover {
+  border-color: var(--pf-primary-border) !important;
+  color: rgb(var(--primary-6)) !important;
+}
+</style>

@@ -1,11 +1,10 @@
 [build.environment]
-  # bypass npm auto install
-  NPM_FLAGS = "--version"
-  NODE_VERSION = "16"
+  NODE_VERSION = "22.23.3"
+  PNPM_FLAGS = "--frozen-lockfile"
 
 [build]
   publish = "dist"
-  command = "npx pnpm i --store=node_modules/.pnpm-store && npx pnpm run build"
+  command = "pnpm build"
 
 [[redirects]]
   from = "/*"

@@ -1,5 +1,4 @@
 import type { Tab } from '~/types'
-import { Token, applyCachedTabs, cacheTabs } from '~/utils'
 
 export const useTabStore = defineStore(
   'tabStore',
@@ -12,27 +11,10 @@ export const useTabStore = defineStore(
       return [...new Set(names).values()]
     })
 
-    const createTabs = () => {
-      const uiStore = useUiStore()
-      if (uiStore.settings.cacheTabs) {
-        tabs.value = applyCachedTabs()
-      } else {
-        if (!Token.get()) tabs.value = []
-      }
-    }
-
-    const cacheIfNeed = () => { // 开启 tab 缓存，则需要写入缓存
-      const uiStore = useUiStore()
-      if (uiStore.settings.cacheTabs) {
-        cacheTabs(G.clone(tabs.value))
-      }
-    }
-
     const addTab = (tab: Tab) => {
       return new Promise((resolve) => {
         if (tab.path && !tabs.value.map(i => i.path).includes(tab.path)) {
           tabs.value.push(G.clone(tab))
-          cacheIfNeed()
         }
         resolve({ tabs })
       })
@@ -43,7 +25,6 @@ export const useTabStore = defineStore(
         const index = tabs.value.findIndex(i => i.path === tab.path)
         if (~index) {
           tabs.value.splice(index, 1)
-          cacheIfNeed()
         }
         resolve({ tabs })
       })
@@ -52,7 +33,6 @@ export const useTabStore = defineStore(
     const removeOtherTabs = (tab: Tab) => {
       return new Promise((resolve) => {
         tabs.value = [tab]
-        cacheIfNeed()
         resolve({ tabs })
       })
     }
@@ -62,7 +42,6 @@ export const useTabStore = defineStore(
         const pathList = list.map(i => i.path) || []
         if (pathList.length) {
           tabs.value = [...tabs.value.filter(i => !pathList.includes(i.path))]
-          cacheIfNeed()
         }
         resolve({ tabs })
       })
@@ -71,7 +50,6 @@ export const useTabStore = defineStore(
     const removeAllTabs = () => {
       return new Promise((resolve) => {
         tabs.value = []
-        cacheIfNeed()
         resolve({ tabs })
       })
     }
@@ -79,7 +57,6 @@ export const useTabStore = defineStore(
     return {
       tabs,
       cachedTabNames,
-      createTabs,
       addTab,
       removeOneTab,
       removeOtherTabs,
@@ -87,7 +64,16 @@ export const useTabStore = defineStore(
       removeAllTabs,
     }
   },
-  { persist: { enabled: true } },
+  {
+    persist: {
+      storage: sessionStorage,
+      afterHydrate({ store }) {
+        // 页签跟随当前登录会话，禁用缓存时由当前路由重新创建。
+        const { settings } = useUiStore()
+        if (!settings.showTabs || !settings.cacheTabs) store.tabs = []
+      },
+    },
+  },
 )
 
 if (import.meta.hot) {

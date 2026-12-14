@@ -1,33 +1,37 @@
 <script setup lang="ts">
+import { IconCheck } from '@arco-design/web-vue/es/icon'
+
+import { labelOf } from '~/i18n'
 import { themeColorValueMap } from '~/config'
 
-const {
-  modelValue = 'arcoblue',
-} = defineProps<{
-  modelValue?: string
-}>()
+defineOptions({ name: 'ColorPicker' })
 
-const emit = defineEmits(['update:model-value'])
-const onChange = <T extends string | number | boolean>(value: T) => {
-  if (typeof value !== 'string') return
-  emit('update:model-value', value)
-}
+const modelValue = defineModel<string>({ default: 'arcoblue' })
 </script>
 
 <template>
-  <a-radio-group
-    :model-value="modelValue"
-    flex="~ wrap"
-    mt-2 p="l-5 y-2" rounded
-    border="2 [var(--color-border)]"
-    @change="onChange"
-  >
-    <a-radio
-      v-for="[key, { name, value }] of Object.entries(themeColorValueMap)"
-      :key="key" :value="key" m="t-1 l-4"
+  <div class="grid grid-cols-2 gap-2">
+    <button
+      v-for="([key, { name, value }]) of Object.entries(themeColorValueMap)"
+      :key="key"
+      type="button"
+      class="flex items-center justify-between px-2.5 py-2 rounded-6px border border-solid text-left cursor-pointer transition-all duration-150"
+      :class="modelValue === key
+        ? 'border-primary bg-primary_soft text-[var(--pf-text-1)]'
+        : 'border-[var(--pf-border)] bg-[var(--pf-bg-surface)] text-[var(--pf-text-2)] hover:border-[var(--pf-border-strong)] hover:bg-[var(--pf-bg-subtle)]'"
+      @click="modelValue = key"
     >
-      <div w-12px h-12px rounded-sm flex-inline mr-1 :style="{ background: value }" />
-      <span class="!text-sm">{{ name }}</span>
-    </a-radio>
-  </a-radio-group>
+      <span class="flex items-center gap-2 min-w-0">
+        <span
+          class="w-14px h-14px rounded-full shrink-0 ring-1 ring-black/10"
+          :style="{ background: value }"
+        />
+        <span class="text-12.5px truncate">{{ labelOf(name) }}</span>
+      </span>
+      <IconCheck
+        v-if="modelValue === key"
+        class="text-13px text-primary shrink-0"
+      />
+    </button>
+  </div>
 </template>

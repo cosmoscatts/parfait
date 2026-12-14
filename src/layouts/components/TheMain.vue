@@ -1,4 +1,7 @@
 <script setup lang="ts">
+defineOptions({ name: 'TheMain' })
+defineSlots<{ default(): import('vue').VNode[] }>()
+
 const uiStore = useUiStore()
 const tabStore = useTabStore()
 const animateName = computed(() => (uiStore.settings.showAnimation

@@ -2,16 +2,19 @@
 import BScroll from '@better-scroll/core'
 import type { Options } from '@better-scroll/core'
 
+defineOptions({ name: 'ScrollWrapper' })
+defineSlots<{ default(): import('vue').VNode[] }>()
+
 const {
   options = {},
 } = defineProps<{
   options: Options
 }>()
 
-const instance = ref<BScroll>()
+const instance = shallowRef<BScroll>()
 
-const refWrapper = ref<HTMLElement>()
-const refContent = ref<HTMLElement>()
+const refWrapper = useTemplateRef('refWrapper')
+const refContent = useTemplateRef('refContent')
 
 const isScrollY = computed(() => Boolean(options.scrollY))
 
@@ -31,6 +34,7 @@ watch(
   () => instance.value?.refresh(),
 )
 onMounted(create)
+onBeforeUnmount(() => instance.value?.destroy())
 
 defineExpose({ instance })
 </script>

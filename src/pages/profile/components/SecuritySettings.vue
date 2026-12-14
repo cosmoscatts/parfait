@@ -1,130 +1,153 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
+
+defineOptions({ name: 'SecuritySettings' })
+
 const {
   tabIdx = 1,
 } = defineProps<{
   tabIdx?: number
 }>()
 
-const refForm = ref()
+const refForm = useTemplateRef('refForm')
 const validateTrigger = ref<('change' | 'input' | 'focus' | 'blur')[]>(['change', 'input', 'focus'])
 
 const authStore = useAuthStore()
 
 interface FormModel {
-  id?: number
   password: string
   newPass: string
   checkPass: string
 }
 
 const baseFormModel: FormModel = {
-  id: authStore.user!.id,
   password: '',
   newPass: '',
   checkPass: '',
 }
-let formModel = $ref<FormModel>({
+const formModel = reactive<FormModel>({
   ...baseFormModel,
 })
 
 function resetFormModel() {
-  formModel = {
-    ...baseFormModel,
-  }
+  Object.assign(formModel, baseFormModel)
   refForm.value?.clearValidate()
 }
 
 watch(() => tabIdx, resetFormModel)
 
 const router = useRouter()
-function onSubmit() {
-  refForm.value.validate(async (errors: any) => {
-    if (errors) return
-    Message.success('密码修改成功, 请重新登录')
-    useTimeoutFn(() => {
-      router.push('/login')
-      authStore.logout()
-    }, 500)
-  })
+const saving = ref(false)
+async function onSubmit() {
+  if (saving.value || !refForm.value || await refForm.value.validate()) return
+  saving.value = true
+  try {
+    const result = await AuthApi.changePassword(formModel.password, formModel.newPass)
+    if (result.code !== 0) {
+      Message.error(result.message || t('密码修改失败'))
+      return
+    }
+    await authStore.logout()
+    await router.replace('/login')
+    Message.success(t('密码修改成功，请重新登录'))
+  } catch {
+    Message.error(t('密码修改失败，请检查浏览器存储和安全上下文'))
+  } finally {
+    saving.value = false
+  }
 }
+
 function validatePassword() {
   return {
-    validator: (_: any, cb: any) => {
+    validator: (_: unknown, cb: (message?: string) => void) => {
       const { newPass, checkPass } = formModel
       if (newPass === '' || checkPass === '') {
         cb()
       } else {
-        if (newPass !== checkPass) cb('两次密码输入不一致')
+        if (newPass !== checkPass) cb(t('两次密码输入不一致'))
         else cb()
       }
     },
   }
 }
-
-let hideLabel = $ref(false)
-const { width } = useWindowSize()
-watchEffect(() => hideLabel = unref(width) < 850)
 </script>
 
 <template>
-  <a-form ref="refForm" :model="formModel" size="large" class="lg:!w-540px  md:!w-440px sm:!w-350px xs:!w-260px mx-auto">
-    <a-form-item
-      field="password" label="旧密码" hide-asterisk feedback
-      :rules="[
-        { required: true, message: '旧密码是必须的' },
-      ]"
-      :validate-trigger="validateTrigger"
-      :hide-label="hideLabel"
-    >
-      <a-input-password
-        v-model="formModel.password"
-        placeholder="请输入你的旧密码..."
-        allow-clear
-      />
-    </a-form-item>
-    <a-form-item
-      field="newPass" label="新密码" hide-asterisk feedback
-      :rules="[
-        { required: true, message: '新密码是必须的' },
-      ]"
-      :validate-trigger="validateTrigger"
-      :hide-label="hideLabel"
-    >
-      <a-input-password
-        v-model="formModel.newPass"
-        placeholder="请输入你的新密码..."
-        allow-clear
-      />
-    </a-form-item>
-    <a-form-item
-      field="checkPass" label="确认新密码" hide-asterisk feedback
-      :rules="[
-        { required: true, message: '确认新密码是必须的' },
-        { ...validatePassword() },
-      ]"
-      :validate-trigger="validateTrigger"
-      :hide-label="hideLabel"
-    >
-      <a-input-password
-        v-model="formModel.checkPass"
-        placeholder="请输入确认新密码..."
-        allow-clear
-      />
-    </a-form-item>
-    <div m="x-auto y-20px">
-      <a-button
-        mr-3 font-bold
-        type="primary"
-        @click="onSubmit"
-      >
-        更新密码
-      </a-button>
-      <a-button
-        font-bold
-        @click="resetFormModel"
-      >
-        重置
-      </a-button>
+  <div class="max-w-460px">
+    <div class="mb-5">
+      <h3 class="text-15px font-semibold text-[var(--pf-text-1)] m-0">
+        {{ t('修改登录密码') }}
+      </h3>
+      <p class="mt-1 text-12.5px text-[var(--pf-text-3)] m-0">
+        {{ t('新密码至少 6 位且不能与旧密码相同，保存后将退出当前会话并要求重新登录。') }}
+      </p>
     </div>
-  </a-form>
+
+    <a-form ref="refForm" :model="formModel" layout="vertical" size="large">
+      <a-form-item
+        field="password"
+        :label="t('旧密码')"
+        hide-asterisk
+        feedback
+        :rules="[
+          { required: true, message: t('旧密码是必须的') },
+        ]"
+        :validate-trigger="validateTrigger"
+      >
+        <a-input-password
+          v-model="formModel.password"
+          :placeholder="t('请输入你的旧密码...')"
+          allow-clear
+        />
+      </a-form-item>
+
+      <a-form-item
+        field="newPass"
+        :label="t('新密码')"
+        hide-asterisk
+        feedback
+        :rules="[
+          { required: true, minLength: 6, message: t('新密码至少 6 位') },
+        ]"
+        :validate-trigger="validateTrigger"
+      >
+        <a-input-password
+          v-model="formModel.newPass"
+          :placeholder="t('请输入你的新密码...')"
+          allow-clear
+        />
+      </a-form-item>
+
+      <a-form-item
+        field="checkPass"
+        :label="t('确认新密码')"
+        hide-asterisk
+        feedback
+        :rules="[
+          { required: true, message: t('确认新密码是必须的') },
+          { ...validatePassword() },
+        ]"
+        :validate-trigger="validateTrigger"
+      >
+        <a-input-password
+          v-model="formModel.checkPass"
+          :placeholder="t('请输入确认新密码...')"
+          allow-clear
+        />
+      </a-form-item>
+
+      <div class="flex items-center gap-2.5 pt-2">
+        <a-button
+          type="primary"
+          :loading="saving"
+          @click="onSubmit"
+        >
+          {{ t('更新密码') }}
+        </a-button>
+        <a-button @click="resetFormModel">
+          {{ t('重置') }}
+        </a-button>
+      </div>
+    </a-form>
+  </div>
 </template>

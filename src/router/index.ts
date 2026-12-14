@@ -8,7 +8,7 @@ import createRouterGuard from './guards'
 NProgress.configure({ showSpinner: false, easing: 'ease', speed: 500 })
 
 const router = createRouter({
-  history: createWebHashHistory('/'),
+  history: createWebHashHistory(),
   routes: [
     {
       path: '/',

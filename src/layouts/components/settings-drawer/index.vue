@@ -1,25 +1,18 @@
 <script setup lang="ts">
+import { labelOf, t } from '~/i18n'
+import type { Option } from './options'
+import { funcOptions, layoutOptions } from './options'
+
 import ColorPicker from './ColorPicker.vue'
-import LayoutModeVue from './LayoutMode.vue'
+import LayoutMode from './LayoutMode.vue'
 import OptionSelect from './OptionSelect.vue'
 import OptionSwitch from './OptionSwitch.vue'
-import {
-  type Option,
-  type OptionRenderType,
-  funcOptions,
-  layoutOptions,
-  primaryColorOption,
-} from './options'
 
-const uiStore = useUiStore()
+defineOptions({ name: 'SettingsDrawer' })
 
-const renderComponent = (key: OptionRenderType) => ({
-  layoutRadio: LayoutModeVue,
-  select: OptionSelect,
-  switch: OptionSwitch,
-  colorPicker: ColorPicker,
-}[key])
-const isDisabled = ({ dependOn }: Option) => dependOn && !uiStore.settingsCopy[dependOn]
+const { settingsCopy } = useUiStore()
+
+const isDisabled = ({ dependOn }: Option) => Boolean(dependOn && !settingsCopy[dependOn])
 const showDisabledMsg = (data: Option[], disabledMsg?: string) => {
   if (!disabledMsg) return false
   return data.some(i => isDisabled(i))
@@ -27,60 +20,82 @@ const showDisabledMsg = (data: Option[], disabledMsg?: string) => {
 </script>
 
 <template>
-  <div flex="~ col">
-    <a-divider>
-      页面布局
-    </a-divider>
-    <div
+  <div class="flex flex-col gap-5 pb-2">
+    <section
       v-for="{ name, title, data } in layoutOptions"
-      :key="name" :header="title" mt3
+      :key="name"
+      class="flex flex-col gap-2.5"
     >
-      <div flex-y-center text-primary font-bold>
-        <div i-ri-code-s-slash-line mr2 />
-        <span>{{ title }}</span>
+      <div class="text-12px font-semibold tracking-wide text-[var(--pf-text-3)]">
+        {{ labelOf(title) }}
       </div>
-      <div v-for="item, idx in data" :key="idx">
-        <Component
-          :is="renderComponent(item.type)"
-          v-bind="{ ...item }"
-          v-model:model-value="uiStore.settingsCopy[item.prop]"
-        />
+      <div
+        v-if="data.every(item => item.type === 'layoutRadio')"
+        class="flex flex-col gap-2"
+      >
+        <template v-for="item in data" :key="item.prop">
+          <LayoutMode
+            v-if="item.type === 'layoutRadio'"
+            v-model="settingsCopy.layout"
+            :options="item.options.map(option => ({ ...option, label: labelOf(option.label) }))"
+          />
+        </template>
       </div>
-    </div>
+      <div
+        v-else
+        class="px-3 py-1 rounded-8px border border-solid border-[var(--pf-border)] bg-[var(--pf-bg-subtle)]/45 divide-y divide-[var(--pf-border-subtle)]"
+      >
+        <template v-for="item in data" :key="item.prop">
+          <OptionSwitch
+            v-if="item.type === 'switch'"
+            v-model="settingsCopy[item.prop]"
+            :name="labelOf(item.name)"
+          />
+        </template>
+      </div>
+    </section>
 
-    <a-divider>
-      系统主色调
-    </a-divider>
-    <Component
-      :is="renderComponent('colorPicker')"
-      v-model:model-value="uiStore.settingsCopy[primaryColorOption.prop]"
-      my4
-    />
+    <section class="flex flex-col gap-2.5">
+      <div class="text-12px font-semibold tracking-wide text-[var(--pf-text-3)]">
+        {{ t('系统主色调') }}
+      </div>
+      <ColorPicker v-model="settingsCopy.primaryColor" />
+    </section>
 
-    <a-divider>
-      页面功能
-    </a-divider>
-    <div
+    <section
       v-for="{ name, title, data, disabledMsg } in funcOptions"
-      :key="name" :header="title" mt3
+      :key="name"
+      class="flex flex-col gap-2.5"
     >
-      <div flex-y-center justify-between text-primary font-bold>
-        <div flex-y-center>
-          <div i-ri-code-s-slash-line mr2 />
-          <span>{{ title }}</span>
-        </div>
-        <span v-if="showDisabledMsg(data, disabledMsg)" text-danger font-bold>
-          {{ disabledMsg }}
+      <div class="flex items-center justify-between">
+        <span class="text-12px font-semibold tracking-wide text-[var(--pf-text-3)]">
+          {{ labelOf(title) }}
+        </span>
+        <span
+          v-if="showDisabledMsg(data, disabledMsg)"
+          class="text-11.5px px-2 py-0.5 rounded-full bg-warning_soft text-warning font-medium"
+        >
+          {{ labelOf(disabledMsg) }}
         </span>
       </div>
 
-      <div v-for="item, idx in data" :key="idx">
-        <Component
-          :is="renderComponent(item.type)"
-          v-bind="{ ...item }" v-model:model-value="uiStore.settingsCopy[item.prop]"
-          :disabled="isDisabled(item)"
-        />
+      <div class="px-3 py-1 rounded-8px border border-solid border-[var(--pf-border)] bg-[var(--pf-bg-subtle)]/45 divide-y divide-[var(--pf-border-subtle)]">
+        <template v-for="item in data" :key="item.prop">
+          <OptionSwitch
+            v-if="item.type === 'switch'"
+            v-model="settingsCopy[item.prop]"
+            :name="labelOf(item.name)"
+            :disabled="isDisabled(item)"
+          />
+          <OptionSelect
+            v-else-if="item.type === 'select'"
+            v-model="settingsCopy[item.prop]"
+            :name="labelOf(item.name)"
+            :options="item.options.map(option => ({ ...option, label: labelOf(option.label) }))"
+            :disabled="isDisabled(item)"
+          />
+        </template>
       </div>
-    </div>
+    </section>
   </div>
 </template>

@@ -1,92 +1,76 @@
 <script setup lang="ts">
 import { IconEdit, IconEye, IconPlus } from '@arco-design/web-vue/es/icon'
 
+import { t } from '~/i18n'
+
+defineOptions({ name: 'AvatarUpload' })
+
 const {
-  avatar = undefined,
   showImagePreview = true,
 } = defineProps<{
-  avatar?: string
   showImagePreview?: boolean
 }>()
-const emit = defineEmits(['update:avatar'])
+const avatar = defineModel<string>('avatar')
 
-const file = ref()
 const imagePreviewVisible = ref(false)
-watch(() => avatar, (val) => {
-  if (val) {
-    file.value = {
-      url: avatar,
-    }
-  }
-})
-
-function onChange(_: any, currentFile: any) {
-  file.value = {
-    ...currentFile,
-  }
-
-  emit('update:avatar', file.value.url)
-}
-
-function onProgress(currentFile: any) {
-  file.value = currentFile
-}
+const { readAvatar, reading } = useAvatarReader(url => avatar.value = url)
+defineExpose({ reading })
 </script>
 
 <template>
-  <a-space w-full flex-center>
+  <div class="flex items-center gap-4 w-full">
     <a-upload
-      :file-list="file ? [file] : []"
+      accept="image/*"
       :show-file-list="false"
       :auto-upload="false"
-      :image-preview="true"
-      @change="onChange"
-      @progress="onProgress"
+      :on-before-upload="readAvatar"
     >
       <template #upload-button>
         <div
-          :class="`arco-upload-list-item${
-            file && file.status === 'error'
-              ? ' arco-upload-list-item-error'
-              : ''
-          }`"
+          v-if="avatar"
+          class="custom-upload-avatar relative w-68px h-68px rounded-full overflow-hidden border border-solid border-[var(--pf-border)] cursor-pointer group"
         >
-          <div
-            v-if="file && file.url"
-            class="arco-upload-list-picture custom-upload-avatar"
-          >
-            <img :src="file.url" rounded-full>
-            <div class="arco-upload-list-picture-mask" rounded-full>
-              <IconEdit />
-            </div>
-            <a-progress
-              v-if="file.status === 'uploading' && file.percent < 100"
-              absolute class="left-1/2 top-1/2 translate-x-1/2 translate-y-1/2"
-              :percent="file.percent"
-              type="circle"
-              size="mini"
-            />
+          <img :src="avatar" :alt="t('已上传图片')" class="w-full h-full object-cover block">
+          <div class="absolute inset-0 flex-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
+            <IconEdit class="text-16px" />
           </div>
-          <div v-else class="arco-upload-picture-card">
-            <div class="arco-upload-picture-card-text">
-              <IconPlus />
-              <div mt-10px font-bold>
-                上传
-              </div>
-            </div>
-          </div>
+        </div>
+        <div
+          v-else
+          class="w-68px h-68px rounded-full flex-col-center border border-dashed border-[var(--pf-border-strong)] bg-[var(--pf-bg-subtle)] text-[var(--pf-text-3)] cursor-pointer transition-colors hover:border-primary hover:text-primary"
+        >
+          <IconPlus class="text-16px" />
+          <span class="text-11.5px mt-1">{{ t('上传') }}</span>
         </div>
       </template>
     </a-upload>
-    <div v-if="showImagePreview && file?.url">
-      <a-button type="text" @click="imagePreviewVisible = true">
-        <IconEye />
-        预览
-      </a-button>
-      <a-image-preview
-        v-model:visible="imagePreviewVisible"
-        :src="file.url"
-      />
+
+    <div class="flex flex-col gap-1">
+      <div class="flex items-center gap-2">
+        <span class="text-13px font-medium text-[var(--pf-text-1)]">
+          {{ avatar ? t('点击头像可重新更换') : t('点击上传自定义头像') }}
+        </span>
+        <a-button
+          v-if="showImagePreview && avatar"
+          type="text"
+          size="mini"
+          @click="imagePreviewVisible = true"
+        >
+          <template #icon>
+            <IconEye />
+          </template>
+          {{ t('预览') }}
+        </a-button>
+      </div>
+      <span class="text-12px text-[var(--pf-text-3)]">
+        {{ t('支持常见图片格式，建议 2MB 以内，自动持久化保存在本地。') }}
+      </span>
     </div>
-  </a-space>
+
+    <a-image-preview
+      v-if="showImagePreview && avatar"
+      v-model:visible="imagePreviewVisible"
+      :src="avatar"
+    />
+  </div>
 </template>

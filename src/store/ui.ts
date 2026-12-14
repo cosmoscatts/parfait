@@ -2,8 +2,6 @@ import { APP_SETTINGS, type Settings } from '~/config'
 import {
   applyCachedSettings,
   cacheSettings,
-  cacheTabs,
-  clearCachedTabs,
   createPrimaryColor,
 } from '~/utils'
 
@@ -15,7 +13,7 @@ export const useUiStore = defineStore(
         ? applyCachedSettings(APP_SETTINGS)
         : APP_SETTINGS
       return Array.from({ length: 2 })
-        .map(_ => reactive<Settings>({ ...G.clone(data) }))
+        .map(() => reactive<Settings>({ ...G.clone(data) }))
     }
     const [settings, settingsCopy] = init()
     createPrimaryColor(settings.primaryColor)
@@ -39,14 +37,6 @@ export const useUiStore = defineStore(
 
         G.assignObj(settingsCopy, settings)
 
-        // 如果改变 [showTabs | cacheTabs]
-        // 需要更新多页签的缓存
-        if (settings.showTabs && settings.cacheTabs) {
-          cacheTabs([...useTabStore().tabs])
-        } else {
-          clearCachedTabs()
-        }
-
         if (settings.cacheAppSettings) cacheSettings({ ...settings })
       },
       resetCopySettings() { // 重置副本
@@ -54,7 +44,7 @@ export const useUiStore = defineStore(
       },
     }
   },
-  { persist: { enabled: true } },
+  { persist: { storage: sessionStorage } },
 )
 
 if (import.meta.hot) {

@@ -1,22 +1,29 @@
 <script setup lang="ts">
-import defaultAvatar from '~/assets/default-avatar.jpg'
+import { roleLabel, userLabel } from '~/i18n/demo'
+import { t } from '~/i18n'
+import { avatarUrl } from '~/utils/avatar'
+
+defineOptions({ name: 'NavbarAvatar' })
 
 const router = useRouter()
 const authStore = useAuthStore()
-const avatar = computed(() => authStore.user?.avatar ?? defaultAvatar)
+const touch = useMediaQuery('(hover: none)')
+const avatar = computed(() => avatarUrl(authStore.user))
+const displayName = computed(() => userLabel(authStore.user?.name, authStore.user?.id) || authStore.user?.username || t('用户'))
+const roleName = computed(() => roleLabel(authStore.user?.role?.name, authStore.user?.roleId) || '')
 
 function logout() {
   ANotification.success({
-    title: '登出成功',
-    content: '记得回来~',
-    duration: 1000,
+    title: t('登出成功'),
+    content: t('已安全退出当前会话'),
+    duration: 1500,
   })
   authStore
     .logout()
-    .then(() => router.push('/login'))
+    .then(() => router.replace('/login'))
 }
 
-function onSelect<T extends string | number | Record<string, any> | undefined>(value: T) {
+function onSelect<T extends string | number | Record<string, unknown> | undefined>(value: T) {
   if (!G.isString(value)) return
   ;[
     () => router.push('/profile'),
@@ -26,22 +33,44 @@ function onSelect<T extends string | number | Record<string, any> | undefined>(v
 </script>
 
 <template>
-  <a-dropdown trigger="hover" position="bottom" @select="onSelect">
-    <a-avatar :size="32" shape="square" cursor-pointer>
-      <img alt="头像" :src="avatar">
-    </a-avatar>
+  <a-dropdown :trigger="isMobile || touch ? 'click' : 'hover'" :position="isMobile ? 'bl' : 'br'" @select="onSelect">
+    <button
+      type="button"
+      :aria-label="t('账户菜单')"
+      class="border-0 bg-transparent text-[var(--pf-text-1)] inline-flex items-center gap-2 px-1.5 py-1 rounded-6px cursor-pointer transition-colors hover:bg-[var(--pf-bg-hover)]"
+    >
+      <a-avatar :size="28" class="shrink-0 ring-1 ring-[var(--pf-border)]">
+        <img :alt="t('头像')" :src="avatar">
+      </a-avatar>
+      <div class="hidden lg:flex flex-col text-left leading-tight max-w-110px">
+        <span class="text-13px font-medium text-[var(--pf-text-1)] truncate">
+          {{ displayName }}
+        </span>
+        <span v-if="roleName" class="text-11px text-[var(--pf-text-3)] truncate">
+          {{ roleName }}
+        </span>
+      </div>
+    </button>
     <template #content>
+      <div class="px-3 py-2 border-b border-b-solid border-[var(--pf-border-subtle)] min-w-160px">
+        <div class="text-13px font-medium text-[var(--pf-text-1)] truncate">
+          {{ displayName }}
+        </div>
+        <div class="text-12px font-mono text-[var(--pf-text-3)] truncate">
+          @{{ authStore.user?.username }}
+        </div>
+      </div>
       <a-doption value="0">
         <template #icon>
-          <div i-carbon-user-profile />
+          <div class="i-carbon-user-profile" />
         </template>
-        个人资料
+        {{ t('个人资料') }}
       </a-doption>
       <a-doption value="1">
         <template #icon>
-          <div i-ri-logout-box-r-line />
+          <div class="i-ri-logout-box-r-line" />
         </template>
-        退出登录
+        {{ t('退出登录') }}
       </a-doption>
     </template>
   </a-dropdown>

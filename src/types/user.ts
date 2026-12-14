@@ -8,6 +8,6 @@ export interface User {
   avatar?: string
   roleId?: number
   role?: Role
-  createTime?: Date
-  updateTime?: Date
+  createTime?: string
+  updateTime?: string
 }

@@ -5,7 +5,11 @@ import {
   IconCloseCircle,
   IconRefresh,
 } from '@arco-design/web-vue/es/icon'
+
+import { t } from '~/i18n'
 import type { Tab } from '~/types'
+
+defineOptions({ name: 'TabContextMenu' })
 
 const {
   index,
@@ -60,24 +64,24 @@ function handleCloseOthers() {
     <template #icon>
       <IconRefresh />
     </template>
-    刷新当前
+    {{ t('刷新当前') }}
   </a-doption>
   <a-doption :disabled="!hasLeftTabs" @click="handleCloseLeft">
     <template #icon>
       <IconArrowLeft />
     </template>
-    关闭左边
+    {{ t('关闭左边') }}
   </a-doption>
   <a-doption :disabled="!hasRightTabs" @click="handleCloseRight">
     <template #icon>
       <IconArrowRight />
     </template>
-    关闭右边
+    {{ t('关闭右边') }}
   </a-doption>
   <a-doption :disabled="tabs.length <= 1" @click="handleCloseOthers">
     <template #icon>
       <IconCloseCircle />
     </template>
-    关闭其他
+    {{ t('关闭其他') }}
   </a-doption>
 </template>

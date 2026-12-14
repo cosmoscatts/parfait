@@ -1,80 +1,76 @@
 <script setup lang="ts">
-import type { User } from '~/types'
+import { t } from '~/i18n'
+
+defineOptions({ name: 'BasicInformation' })
 
 const {
   tabIdx = 1,
 } = defineProps<{
   tabIdx?: number
 }>()
-type FormModel = Pick<User, 'id' | 'username' | 'name'>
 
-const refForm = ref()
+const refForm = useTemplateRef('refForm')
 const authStore = useAuthStore()
-const validateTrigger = ref<('change' | 'input' | 'focus' | 'blur')[]>(['change', 'input'])
-const getBaseFormModel = () => {
-  const { id, username, name } = G.clone(authStore.user!)
-  return {
-    id,
-    username,
-    name,
-  }
-}
-let formModel = $ref<FormModel>(getBaseFormModel())
-const resetFormModel = () => {
-  formModel = getBaseFormModel()
+const { saving, submit } = useRecordEditor()
+const formModel = reactive({ name: authStore.user?.name ?? '' })
+
+function resetFormModel() {
+  formModel.name = authStore.user?.name ?? ''
   refForm.value?.clearValidate()
 }
 watch(() => tabIdx, resetFormModel)
 
-function onSubmit() {
-  refForm.value.validate(async (errors: any) => {
-    if (errors) return
-    UserApi
-      .updateUser(JSON.parse(JSON.stringify(formModel)))
-      .then(({ code, message }) => {
-        if (code !== 0) {
-          Message.error(message || '信息更新失败')
-          return
-        }
-        Message.success('信息更新成功')
-        authStore.updateUser({
-          ...G.clone(authStore.user),
-          name: formModel.name,
-        })
-      })
-  })
+async function onSubmit() {
+  if (!refForm.value || await refForm.value.validate()) return
+  if (await submit(() => UserApi.updateProfile({ name: formModel.name }), t('信息更新成功'))) resetFormModel()
 }
 </script>
 
 <template>
-  <a-form ref="refForm" :model="formModel" size="large" class="lg:!w-540px  md:!w-440px sm:!w-350px xs:!w-260px mx-auto">
-    <a-form-item
-      field="name" label="名称" hide-asterisk feedback
-      :rules="[
-        { required: true, message: '名称是必须的' },
-      ]"
-      :validate-trigger="validateTrigger"
-    >
-      <a-input
-        v-model="formModel.name"
-        placeholder="请输入名称..."
-        allow-clear
-      />
-    </a-form-item>
-    <div m="x-auto y-20px">
-      <a-button
-        mr-3 font-bold
-        type="primary"
-        @click="onSubmit"
-      >
-        更新信息
-      </a-button>
-      <a-button
-        font-bold
-        @click="resetFormModel"
-      >
-        重置
-      </a-button>
+  <div class="max-w-460px">
+    <div class="mb-5">
+      <h3 class="text-15px font-semibold text-[var(--pf-text-1)] m-0">
+        {{ t('基础资料') }}
+      </h3>
+      <p class="mt-1 text-12.5px text-[var(--pf-text-3)] m-0">
+        {{ t('更新你的显示名称，修改后会立即同步至顶部导航栏与用户列表。') }}
+      </p>
     </div>
-  </a-form>
+
+    <a-form ref="refForm" :model="formModel" layout="vertical" size="large">
+      <a-form-item :label="t('登录账号')">
+        <a-input :model-value="authStore.user?.username ?? ''" disabled />
+      </a-form-item>
+
+      <a-form-item
+        field="name"
+        :label="t('名称')"
+        hide-asterisk
+        feedback
+        :rules="[
+          { required: true, message: t('名称是必须的') },
+        ]"
+        :validate-trigger="['change', 'input']"
+      >
+        <a-input
+          v-model="formModel.name"
+          :placeholder="t('请输入名称...')"
+          allow-clear
+        />
+      </a-form-item>
+
+      <div class="flex items-center gap-2.5 pt-2">
+        <a-button
+          type="primary"
+          :loading="saving"
+          @click="onSubmit"
+        >
+          {{ t('更新信息') }}
+        </a-button>
+        <a-button @click="resetFormModel">
+          {{ t('重置') }}
+        </a-button>
+      </div>
+    </a-form>
+  </div>
 </template>

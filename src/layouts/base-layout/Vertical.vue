@@ -10,6 +10,8 @@ import {
 } from '../components'
 import { APP_LAYOUT_PARAMS } from '~/config'
 
+defineOptions({ name: 'VerticalLayout' })
+
 const {
   navHeight,
   tabHeight,
@@ -46,8 +48,10 @@ const mainWrapperLeft = computed(() => {
     : `${uiStore.collaspeSide.get() ? sideCollapsedWidth : sideWidth}px`
 })
 
-const refMainWrapper = ref()
-const refContentWrapper = ref()
+const responsivePadding = computed(() => (isMobile.value ? 12 : contentPadding))
+
+const refMainWrapper = useTemplateRef('refMainWrapper')
+const refContentWrapper = useTemplateRef('refContentWrapper')
 
 watch(() => route.path, (val, old) => {
   if (val === old) return
@@ -64,12 +68,13 @@ watch(() => route.path, (val, old) => {
     <a-layout-sider
       v-if="!isMobile"
       absolute top-0 left-0
-      h-full of="x-hidden y-auto"
-      bg-side border-r="1px solid [var(--color-border)]"
+      h-full of-hidden
+      bg-side border-r="1px solid [var(--pf-border)]"
+      class="pf-sider"
       collapsible
       hide-trigger
       :width="sideWidth"
-      :collapsed-width="64"
+      :collapsed-width="sideCollapsedWidth"
       :collapsed="uiStore.collaspeSide.get()"
     >
       <TheSide hw-full />
@@ -80,6 +85,7 @@ watch(() => route.path, (val, old) => {
       ref="refMainWrapper"
       absolute
       h-full of="x-hidden y-auto"
+      class="transition-all duration-200"
       :style="{
         width: mainWrapperWidth,
         left: mainWrapperLeft,
@@ -87,10 +93,8 @@ watch(() => route.path, (val, old) => {
     >
       <a-layout-header
         bg-nav
-        :class="
-          uiStore.settings.fixNav
-            ? 'absolute top-0 right-0 w-full'
-            : ''"
+        class="z-20"
+        :class="uiStore.settings.fixNav ? 'absolute top-0 right-0 w-full' : ''"
       >
         <TheNav w-full :style="{ height: `${navHeight}px` }" />
         <TheTabs v-show="uiStore.settings.showTabs" wfull :style="{ height: `${tabHeight}px` }" />
@@ -103,8 +107,8 @@ watch(() => route.path, (val, old) => {
             !uiStore.settings.fixNav
               ? 0
               : uiStore.settings.showTabs
-                ? navHeight + tabHeight + 1
-                : navHeight + 1
+                ? navHeight + tabHeight
+                : navHeight
           }px`,
           minHeight: `calc(100% - ${diffHeight}px)`,
           overflow: uiStore.settings.fixNav
@@ -113,7 +117,13 @@ watch(() => route.path, (val, old) => {
         }"
       >
         <a-layout-content>
-          <TheMain ha :style="{ padding: `${contentPadding}px`, minHeight: `calc(100vh - ${diffHeight + footHeight + 1}px)` }" />
+          <TheMain
+            ha
+            :style="{
+              padding: `${responsivePadding}px`,
+              minHeight: `calc(100vh - ${diffHeight + (uiStore.settings.showFoot ? footHeight : 0)}px)`,
+            }"
+          />
         </a-layout-content>
         <a-layout-footer
           v-if="uiStore.settings.showFoot"
@@ -127,3 +137,9 @@ watch(() => route.path, (val, old) => {
     <BackTop :target-container="backTopTarget" />
   </a-layout>
 </template>
+
+<style scoped>
+.pf-sider :deep(.arco-layout-sider-children) {
+  overflow: hidden;
+}
+</style>

@@ -15,11 +15,10 @@ export const useLottie = ({
   path,
   loop = true,
   renderer = 'svg',
-}: LottieParams) => lottie.loadAnimation({
-  path,
-  loop,
-  renderer,
-  container: getElement(containerId),
-})
+}: LottieParams) => {
+  const animation = lottie.loadAnimation({ path, loop, renderer, container: getElement(containerId) })
+  onScopeDispose(() => animation.destroy())
+  return animation
+}
 
 export const useListLottie = (list: LottieParams[]) => list.forEach(item => useLottie(item))

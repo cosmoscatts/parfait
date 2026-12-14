@@ -1,4 +1,65 @@
-@import './transition.css';
+@import url('./transition.css');
+
+:root {
+  --pf-font-sans: 'Inter', -apple-system, blinkmacsystemfont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --pf-font-mono: 'SFMono-Regular', ui-monospace, 'Cascadia Code', consolas, monospace;
+
+  /* 表面色阶（浅色模式） */
+  --pf-bg-canvas: #f5f6f8;
+  --pf-bg-surface: #fff;
+  --pf-bg-subtle: #f2f4f7;
+  --pf-bg-hover: #edf0f4;
+  --pf-bg-elevated: #fff;
+
+  /* 边框色阶 */
+  --pf-border: #e6e8ec;
+  --pf-border-subtle: #eff1f4;
+  --pf-border-strong: #d0d5dd;
+
+  /* 文字色阶 */
+  --pf-text-1: #111827;
+  --pf-text-2: #4b5563;
+  --pf-text-3: #6b7280;
+  --pf-text-4: #9ca3af;
+
+  /* 圆角与阴影 */
+  --pf-radius-sm: 6px;
+  --pf-radius-md: 8px;
+  --pf-radius-lg: 12px;
+  --pf-shadow-xs: 0 1px 2px rgb(15 23 42 / 4%);
+  --pf-shadow-sm: 0 2px 8px rgb(15 23 42 / 6%);
+  --pf-shadow-md: 0 10px 28px rgb(15 23 42 / 10%);
+}
+
+/* Arco 的主题色定义在 body 上，在同一层计算派生颜色。 */
+body {
+  --pf-primary-soft: color-mix(in srgb, rgb(var(--primary-6)) 10%, transparent);
+  --pf-primary-border: color-mix(in srgb, rgb(var(--primary-6)) 42%, transparent);
+  --pf-warning-soft: color-mix(in srgb, rgb(var(--warning-6)) 12%, transparent);
+  --pf-success-soft: color-mix(in srgb, rgb(var(--success-6)) 12%, transparent);
+}
+
+html.dark {
+  --pf-bg-canvas: #111214;
+  --pf-bg-surface: #18191c;
+  --pf-bg-subtle: #202226;
+  --pf-bg-hover: #272a30;
+  --pf-bg-elevated: #222429;
+  --pf-border: rgb(255 255 255 / 9%);
+  --pf-border-subtle: rgb(255 255 255 / 6%);
+  --pf-border-strong: rgb(255 255 255 / 16%);
+  --pf-text-1: #f3f4f6;
+  --pf-text-2: #c4c9d4;
+  --pf-text-3: #8b93a1;
+  --pf-text-4: #646c7a;
+  --pf-shadow-xs: 0 1px 2px rgb(0 0 0 / 28%);
+  --pf-shadow-sm: 0 4px 12px rgb(0 0 0 / 34%);
+  --pf-shadow-md: 0 12px 32px rgb(0 0 0 / 48%);
+
+  background: var(--pf-bg-canvas);
+  color: var(--pf-text-1);
+  color-scheme: dark;
+}
 
 html,
 body,
@@ -8,12 +69,141 @@ body,
   margin: 0;
   padding: 0;
   overflow: hidden;
+  font-family: var(--pf-font-sans);
+  color: var(--pf-text-1);
+  background-color: var(--pf-bg-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-html.dark {
-  background: #17171A;
-  color: white;
-  color-scheme: dark;
+/* 同步 Arco 深色模式基础背景变量，让卡片与抽屉融入统一色阶 */
+body[arco-theme='dark'] {
+  --color-bg-1: #111214;
+  --color-bg-2: #18191c;
+  --color-bg-3: #202226;
+  --color-bg-4: #262930;
+  --color-bg-5: #222429;
+  --color-bg-popup: #222429;
+  --color-border-1: rgb(255 255 255 / 6%);
+  --color-border-2: rgb(255 255 255 / 9%);
+  --color-border-3: rgb(255 255 255 / 14%);
+}
+
+/* 全局克制的 Arco 细节打磨 */
+.pf-surface {
+  box-shadow: var(--pf-shadow-xs);
+}
+
+.arco-card {
+  border-radius: var(--pf-radius-md);
+  border-color: var(--pf-border);
+  background-color: var(--pf-bg-surface);
+  box-shadow: var(--pf-shadow-xs);
+}
+
+.arco-modal {
+  border-radius: var(--pf-radius-lg);
+  overflow: hidden;
+}
+
+.arco-modal-header {
+  border-bottom-color: var(--pf-border-subtle);
+}
+
+.arco-modal-footer {
+  border-top-color: var(--pf-border-subtle);
+}
+
+.arco-drawer {
+  background-color: var(--pf-bg-surface);
+}
+
+.arco-drawer-header {
+  border-bottom-color: var(--pf-border-subtle);
+}
+
+.arco-drawer-footer {
+  border-top-color: var(--pf-border-subtle);
+}
+
+.arco-table-container {
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-md);
+  overflow: hidden;
+  background-color: var(--pf-bg-surface);
+}
+
+.arco-table-th {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--pf-text-3);
+  background-color: var(--pf-bg-subtle);
+  border-bottom: 1px solid var(--pf-border);
+}
+
+.arco-table-td {
+  font-size: 13.5px;
+  color: var(--pf-text-1);
+  border-bottom-color: var(--pf-border-subtle);
+  background-color: var(--pf-bg-surface);
+}
+
+.arco-table-tr:last-child .arco-table-td {
+  border-bottom: none;
+}
+
+.arco-table-tr:hover .arco-table-td {
+  background-color: var(--pf-bg-subtle);
+}
+
+.arco-table-pagination {
+  margin-top: 16px;
+}
+
+.arco-card-header {
+  border-bottom-color: var(--pf-border-subtle);
+  padding: 14px 20px;
+}
+
+.arco-card-body {
+  padding: 18px 20px;
+}
+
+.arco-btn {
+  border-radius: var(--pf-radius-sm);
+}
+
+body .arco-input-wrapper:not(.arco-input-disabled),
+body .arco-select-view-single:not(.arco-select-view-disabled),
+body .arco-picker:not(.arco-picker-disabled) {
+  border-radius: var(--pf-radius-sm);
+  background-color: var(--pf-bg-surface);
+  border: 1px solid var(--pf-border);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body .arco-input-wrapper:not(.arco-input-disabled):hover,
+body .arco-select-view-single:not(.arco-select-view-disabled):hover,
+body .arco-picker:not(.arco-picker-disabled):hover {
+  background-color: var(--pf-bg-surface);
+  border-color: var(--pf-border-strong);
+}
+
+body .arco-input-wrapper.arco-input-focus,
+body .arco-select-view-single.arco-select-view-focus,
+body .arco-picker.arco-picker-focused {
+  background-color: var(--pf-bg-surface);
+  border-color: rgb(var(--primary-6));
+  box-shadow: 0 0 0 2.5px var(--pf-primary-soft);
+}
+
+.pf-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, rgb(var(--primary-6)) 45%, transparent);
+  outline-offset: 2px;
 }
 
 #nprogress {
@@ -22,7 +212,7 @@ html.dark {
 
 #nprogress .bar {
   background: rgb(var(--primary-6));
-  opacity: 0.75;
+  opacity: 0.85;
   position: fixed;
   z-index: 1031;
   top: 0;
@@ -32,20 +222,20 @@ html.dark {
 }
 
 ::-webkit-scrollbar {
-  width: 4px;
-}
-
-::-webkit-scrollbar:horizontal {
-  height: 4px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track,
 ::-webkit-scrollbar-corner {
-  background: transparent !important;
-  border-radius: 10px;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgb(var(--primary-6));
-  border-radius: 10px;
+  background: rgb(148 163 184 / 35%);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(148 163 184 / 55%);
 }

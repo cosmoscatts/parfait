@@ -1,139 +1,94 @@
-<script lang="ts" setup>
-import type { FileItem } from '@arco-design/web-vue/es/upload/interfaces'
+<script setup lang="ts">
 import { IconCamera, IconEye } from '@arco-design/web-vue/es/icon'
 
+import { roleLabel, userLabel } from '~/i18n/demo'
+import { t } from '~/i18n'
+import { menuKeys } from '~/server/demo'
+import { avatarUrl } from '~/utils/avatar'
+
+defineOptions({ name: 'UserPanel' })
+
 const authStore = useAuthStore()
-const avatar = computed(() => authStore.user?.avatar)
-const getFileUrl = () => authStore.user?.avatar
-  ? {
-      url: authStore.user.avatar,
-    } as FileItem
-  : undefined
-const file = ref<FileItem | undefined>(getFileUrl())
-watch(avatar, () => file.value = getFileUrl())
-
-function onChange(_: FileItem[], currentFile: FileItem) {
-  file.value = {
-    ...currentFile,
-  }
-  getBase64(file.value!.file!).then(async (imageAsDateURL) => {
-    // const formData = {
-    //   id: unref(user)?.id,
-    //   avatar: imageAsDateURL,
-    // }
-    // const { code } = await UserApi.updateAvatar(formData) as any
-    // if (code === 0) {
-    Message.success('上传成功')
-    authStore.updateUser({
-      ...authStore.user,
-      avatar: imageAsDateURL as string,
-    })
-    // }
-    // else {
-    //   Message.error('上传失败')
-    // }
-  })
-}
-
-function getBase64(file: any) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    let imageAsDateURL = ''
-    reader.readAsDataURL(file)
-    reader.onload = (data) => {
-      const res: any = data.target || data.srcElement
-      imageAsDateURL = res.result
-    }
-    reader.onerror = (err) => {
-      reject(err)
-    }
-    reader.onloadend = () => {
-      resolve(imageAsDateURL)
-    }
-  })
-}
-
-const { width } = useWindowSize()
-const imagePreviewVisible = ref(false)
-const data = computed(() => {
-  const _data = [
-    {
-      label: '账号',
-      value: authStore.user?.username || '',
-    },
-    {
-      label: '名称',
-      value: authStore.user?.name || '',
-    },
-    {
-      label: '创建时间',
-      value: formatDate(authStore.user?.createTime),
-    },
-  ]
-  return unref(width) < 1000
-    ? _data.slice(0, 2)
-    : _data
+const avatar = computed(() => avatarUrl(authStore.user))
+const { submit } = useRecordEditor()
+const { readAvatar } = useAvatarReader((url) => {
+  submit(() => UserApi.updateProfile({ avatar: url }), t('上传成功'))
 })
 
-function beforeUpload(file: any): Promise<boolean | File> {
-  return new Promise((resolve) => {
-    if (!file.type.startsWith('image')) {
-      Message.error('请上传图片')
-      return resolve(false)
-    }
-    resolve(true)
-  })
-}
+const imagePreviewVisible = ref(false)
+const menuCount = computed(() => menuKeys(authStore.menus).length)
+
+const metaRows = computed(() => [
+  { label: t('登录账号'), value: authStore.user?.username || '-', mono: true },
+  { label: t('所属角色'), value: roleLabel(authStore.user?.role?.name, authStore.user?.roleId) || t('未分配'), mono: false },
+  { label: t('授权页面'), value: String(menuCount.value), mono: false },
+  { label: t('创建时间'), value: formatDate(authStore.user?.createTime), mono: true },
+  { label: t('最近更新'), value: formatDate(authStore.user?.updateTime), mono: true },
+])
 </script>
 
 <template>
-  <a-card :bordered="false">
-    <a-space :size="64" pl-25px>
+  <aside class="pf-surface p-5 sm:p-6">
+    <div class="flex flex-col items-center text-center">
       <a-upload
         :auto-upload="false"
         list-type="picture-card"
-        :file-list="file ? [file] : []"
+        accept="image/*"
         :show-file-list="false"
         :image-preview="true"
-        @change="onChange"
-        @before-upload="beforeUpload"
+        :on-before-upload="readAvatar"
+        class="pf-avatar-upload"
       >
         <template #upload-button>
-          <a-avatar :size="100" class="info-avatar" trigger-type="mask">
+          <a-avatar :size="92" class="info-avatar ring-2 ring-[var(--pf-border)]" trigger-type="mask">
             <template #trigger-icon>
-              <IconCamera text-24px />
+              <IconCamera class="text-22px" />
             </template>
-            <img v-if="file" :src="file.url">
+            <img v-if="avatar" :alt="userLabel(authStore.user?.name, authStore.user?.id) || t('用户')" :src="avatar">
           </a-avatar>
         </template>
       </a-upload>
-      <div v-if="file?.url">
-        <a-button type="text" @click="imagePreviewVisible = true">
-          <IconEye />
-          预览
+
+      <h2 class="mt-3.5 text-17px font-semibold text-[var(--pf-text-1)] m-0">
+        {{ userLabel(authStore.user?.name, authStore.user?.id) || authStore.user?.username }}
+      </h2>
+      <div class="mt-1 flex items-center gap-2">
+        <span class="text-12.5px font-mono text-[var(--pf-text-3)]">
+          @{{ authStore.user?.username }}
+        </span>
+        <a-tag size="small" color="arcoblue">
+          {{ roleLabel(authStore.user?.role?.name, authStore.user?.roleId) || t('成员') }}
+        </a-tag>
+      </div>
+
+      <div v-if="avatar" class="mt-2.5">
+        <a-button type="text" size="mini" @click="imagePreviewVisible = true">
+          <template #icon>
+            <IconEye />
+          </template>
+          {{ t('预览头像') }}
         </a-button>
         <a-image-preview
           v-model:visible="imagePreviewVisible"
-          :src="file.url"
+          :src="avatar"
         />
       </div>
-      <a-descriptions
-        lt-sm="hidden"
-        :data="data"
-        :column="2"
-        align="right"
-        :layout="width < 1000 ? 'horizontal' : 'inline-horizontal'"
-        :label-style="{
-          width: '100px',
-          fontWeight: 'bold',
-          color: 'rgb(var(--gray-8))',
-        }"
-        :value-style="{
-          width: '180px',
-          paddingLeft: '8px',
-          textAlign: 'left',
-        }"
-      />
-    </a-space>
-  </a-card>
+    </div>
+
+    <div class="mt-5 pt-5 border-t border-t-solid border-[var(--pf-border-subtle)] flex flex-col gap-3">
+      <div
+        v-for="row in metaRows"
+        :key="row.label"
+        class="flex items-center justify-between gap-3 text-13px"
+      >
+        <span class="text-[var(--pf-text-3)] shrink-0">{{ row.label }}</span>
+        <span
+          class="text-[var(--pf-text-1)] text-right truncate"
+          :class="{ 'font-mono pf-tabular text-12.5px': row.mono }"
+        >
+          {{ row.value }}
+        </span>
+      </div>
+    </div>
+  </aside>
 </template>

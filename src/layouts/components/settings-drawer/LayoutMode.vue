@@ -1,55 +1,61 @@
 <script setup lang="ts">
-import { APP_LAYOUT_PARAMS } from '~/config'
+import type { Settings } from '~/config'
 
-const {
-  modelValue = 'vertical',
-  options = [],
-} = defineProps<{
-  modelValue: 'vertical' | 'horizontal'
+defineOptions({ name: 'LayoutMode' })
+
+const modelValue = defineModel<Settings['layout']>({ default: 'vertical' })
+defineProps<{
   options: {
     label: string
-    value: string
+    value: Settings['layout']
   }[]
 }>()
-const emits = defineEmits(['update:model-value'])
-
-const isChecked = (value: string) => (value === modelValue)
-const layoutIconClass: Record<string, {
-  menuClass: string
-  mainClass: string
-}> = {
-  vertical: {
-    menuClass: 'w-1/3 h-full dark:border-r dark:border-[#333335]',
-    mainClass: 'w-2/3 h-3/4 dark:border-t dark:border-[#333335]',
-  },
-  horizontal: {
-    menuClass: 'w-full h-1/4 dark:border-b dark:border-[#333335]',
-    mainClass: 'w-full h-3/4',
-  },
-}
-const renderLayoutIcon = (value: string) => layoutIconClass[value]
-const layoutElWidth = computed(() => {
-  const { settingsDrawerWidth } = APP_LAYOUT_PARAMS
-  const MAX_WIDTH = 180
-  const PADDING_AND_MARGIN = 66
-  return Math.min((settingsDrawerWidth - PADDING_AND_MARGIN) / 2, MAX_WIDTH)
-})
 </script>
 
 <template>
-  <div flex-y-center justify-between h-100px>
-    <div
-      v-for="{ label, value }, idx in options" :key="idx"
-      class="border-2px rounded-6px cursor-pointer hover:border-primary"
-      :class="[isChecked(value) ? 'border-primary' : 'border-transparent']"
-      @click="emits('update:model-value', value)"
+  <div class="grid grid-cols-2 gap-3">
+    <button
+      v-for="{ label, value } in options"
+      :key="value"
+      type="button"
+      class="cursor-pointer p-2.5 rounded-8px border border-solid text-left transition-all duration-150 bg-[var(--pf-bg-surface)]"
+      :class="value === modelValue
+        ? 'border-primary ring-2 ring-primary_soft'
+        : 'border-[var(--pf-border)] hover:border-[var(--pf-border-strong)]'"
+      @click="modelValue = value"
     >
-      <a-tooltip :content="label" position="bottom">
-        <div relative h-80px bg="white dark:[#232324]" rounded-4px of-hidden :style="{ width: `${layoutElWidth}px` }">
-          <div class="absolute left-0 top-0 bg-[#273352] dark:bg-[#232324]" :class="renderLayoutIcon(value)?.menuClass" />
-          <div class="absolute right-0 bottom-0 bg-[#f0f2f5] dark:bg-[#17171A]" :class="renderLayoutIcon(value)?.mainClass" />
-        </div>
-      </a-tooltip>
-    </div>
+      <!-- 布局线框微缩预览 -->
+      <div class="relative h-64px w-full rounded-5px overflow-hidden border border-solid border-[var(--pf-border)] bg-[var(--pf-bg-canvas)]">
+        <template v-if="value === 'vertical'">
+          <div class="absolute left-0 top-0 bottom-0 w-26% bg-[var(--pf-bg-surface)] border-r border-r-solid border-[var(--pf-border)] p-1.5 flex flex-col gap-1">
+            <div class="h-4px w-70% rounded-full bg-primary opacity-75" />
+            <div class="h-3px w-full rounded-full bg-[var(--pf-border-strong)]" />
+            <div class="h-3px w-80% rounded-full bg-[var(--pf-border)]" />
+          </div>
+          <div class="absolute top-0 right-0 left-26% h-14px bg-[var(--pf-bg-surface)] border-b border-b-solid border-[var(--pf-border)]" />
+          <div class="absolute top-20px right-6px left-[calc(26%+6px)] bottom-6px rounded-3px bg-[var(--pf-bg-surface)] border border-solid border-[var(--pf-border-subtle)]" />
+        </template>
+        <template v-else>
+          <div class="absolute top-0 left-0 right-0 h-16px bg-[var(--pf-bg-surface)] border-b border-b-solid border-[var(--pf-border)] px-1.5 flex items-center gap-1.5">
+            <div class="h-4px w-14px rounded-full bg-primary opacity-75" />
+            <div class="h-3px w-14px rounded-full bg-[var(--pf-border-strong)]" />
+            <div class="h-3px w-14px rounded-full bg-[var(--pf-border)]" />
+          </div>
+          <div class="absolute top-22px left-6px right-6px bottom-6px rounded-3px bg-[var(--pf-bg-surface)] border border-solid border-[var(--pf-border-subtle)]" />
+        </template>
+      </div>
+      <div class="mt-2 flex items-center justify-between">
+        <span
+          class="text-12.5px font-medium"
+          :class="value === modelValue ? 'text-primary' : 'text-[var(--pf-text-2)]'"
+        >
+          {{ label }}
+        </span>
+        <span
+          class="w-7px h-7px rounded-full transition-colors"
+          :class="value === modelValue ? 'bg-primary' : 'bg-transparent'"
+        />
+      </div>
+    </button>
   </div>
 </template>

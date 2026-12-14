@@ -1,9 +1,9 @@
+import { Notification as ANotification, Message, Modal } from '@arco-design/web-vue'
+import BTween from 'b-tween'
+
 import '@arco-design/web-vue/es/message/style/css.js'
 import '@arco-design/web-vue/es/modal/style/css.js'
 import '@arco-design/web-vue/es/notification/style/css.js'
-import { Notification as ANotification, Message, Modal } from '@arco-design/web-vue'
-
-import BTween from 'b-tween'
 
 export const isDevelopment = import.meta.env.MODE === 'development'
 
@@ -33,7 +33,7 @@ export function useOpenWindow(
   url: string,
   opts?: {
     target?: TargetContext
-    [key: string]: any
+    [key: string]: unknown
   },
 ) {
   const { target = '_blank', ...others } = opts || {}
@@ -61,7 +61,7 @@ export function useScrollTop(
     to: { scrollTop: 0 },
     easing,
     duration,
-    onUpdate: (keys: any) => {
+    onUpdate: (keys) => {
       if (target) target.scrollTop = keys.scrollTop
     },
   })

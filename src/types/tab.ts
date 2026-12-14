@@ -1,5 +1,5 @@
 export interface Tab {
-  id: number
+  id?: number
   title: string
   name: string
   icon?: string

@@ -9,6 +9,8 @@ import {
 } from '../components'
 import { APP_LAYOUT_PARAMS } from '~/config'
 
+defineOptions({ name: 'HorizontalLayout' })
+
 const {
   navHeight,
   tabHeight,
@@ -31,8 +33,10 @@ const diffHeight = computed(() => {
   return height + 1
 })
 
-const refMainWrapper = ref()
-const refContentWrapper = ref()
+const responsivePadding = computed(() => (isMobile.value ? 12 : contentPadding))
+
+const refMainWrapper = useTemplateRef('refMainWrapper')
+const refContentWrapper = useTemplateRef('refContentWrapper')
 
 watch(() => route.path, (val, old) => {
   if (val === old) return
@@ -53,9 +57,8 @@ watch(() => route.path, (val, old) => {
   >
     <a-layout-header
       bg-nav
-      :class="uiStore.settings.fixNav
-        ? 'fixed top-0 right-0 w-full'
-        : ''"
+      class="z-20"
+      :class="uiStore.settings.fixNav ? 'fixed top-0 right-0 w-full' : ''"
     >
       <TheNav w-full :style="{ height: `${navHeight}px` }" />
       <TheTabs v-show="uiStore.settings.showTabs" w-full :style="{ height: `${tabHeight}px` }" />
@@ -68,8 +71,8 @@ watch(() => route.path, (val, old) => {
           !uiStore.settings.fixNav
             ? 0
             : uiStore.settings.showTabs
-              ? navHeight + tabHeight + 1
-              : navHeight + 1
+              ? navHeight + tabHeight
+              : navHeight
         }px`,
         minHeight: `calc(100% - ${diffHeight}px)`,
         overflow: uiStore.settings.fixNav
@@ -78,8 +81,14 @@ watch(() => route.path, (val, old) => {
       }"
     >
       <a-layout-content>
-        <TheMain ha :style="{ padding: `${contentPadding}px`, minHeight: `calc(100vh - ${diffHeight + footHeight + 1}px)` }">
-          <PageHeader mb10px />
+        <TheMain
+          ha
+          :style="{
+            padding: `${responsivePadding}px`,
+            minHeight: `calc(100vh - ${diffHeight + (uiStore.settings.showFoot ? footHeight : 0)}px)`,
+          }"
+        >
+          <PageHeader class="mb-3" />
         </TheMain>
       </a-layout-content>
       <a-layout-footer

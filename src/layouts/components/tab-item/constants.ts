@@ -1,4 +1,4 @@
-export const bgColor = ['#ffffff', '#232324']
-export const hoverBgColor = ['#dee1e6', '#2D2D2D']
-export const mixColor = ['#ffffff', '#000000']
-export const mixRatio = [0.2, 0.3]
+export const bgColor = ['transparent', 'transparent']
+export const hoverBgColor = ['#edf0f4', '#262930']
+export const mixColor = ['#ffffff', '#18191c']
+export const mixRatio = [0.12, 0.22]

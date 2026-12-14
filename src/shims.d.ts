@@ -1,18 +1,13 @@
-declare interface Window {
-  // extend the window
+declare module 'b-tween' {
+  export default class BTween<T extends Record<string, number>> {
+    constructor(options: {
+      from: T
+      to: T
+      easing: string
+      duration: number
+      onUpdate: (values: T) => void
+    })
+
+    start(): void
+  }
 }
-
-declare module '*.md' {
-  import { type DefineComponent } from 'vue'
-  const component: DefineComponent<{}, {}, any>
-  export default component
-}
-
-declare module '*.vue' {
-  import { type DefineComponent } from 'vue'
-  const component: DefineComponent<{}, {}, any>
-  export default component
-}
-
-declare module 'b-tween'
-

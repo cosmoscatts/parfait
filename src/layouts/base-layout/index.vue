@@ -2,6 +2,8 @@
 import BaseLayoutVertical from './Vertical.vue'
 import BaseLayoutHorizontal from './Horizontal.vue'
 
+defineOptions({ name: 'BaseLayout' })
+
 const uiStore = useUiStore()
 const component = computed(() => {
   return uiStore.settings.layout === 'vertical'

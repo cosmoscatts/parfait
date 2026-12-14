@@ -52,6 +52,6 @@ export const hexThemeColorValueMap: Record<string, string> = {
   arcoblue: '#165DFF',
   purple: '#722ED1',
   pinkpurple: '#D91AD9',
-  gray: '#F5319D',
-  magenta: '#86909C',
+  gray: '#86909C',
+  magenta: '#F5319D',
 }

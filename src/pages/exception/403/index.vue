@@ -1,26 +1,17 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
+
+defineOptions({ name: 'Error403Page' })
+
 const router = useRouter()
-function back() {
-  router.back()
-}
 </script>
 
 <template>
-  <div hw-screen flex-center>
-    <a-result status="403" class="mb-1/10">
-      <template #title>
-        <div text-32px>
-          您没有权限
-        </div>
-      </template>
-      <template #extra>
-        <a-space>
-          <a-button type="primary" @click="back">
-            返回
-          </a-button>
-        </a-space>
-      </template>
-    </a-result>
-  </div>
+  <ExceptionState
+    code="403"
+    :title="t('您没有权限')"
+    :description="t('当前登录角色未被授予该页面的访问权限，如需操作请联系系统管理员调整角色配置。')"
+    @back="router.back()"
+    @home="router.push('/')"
+  />
 </template>
-

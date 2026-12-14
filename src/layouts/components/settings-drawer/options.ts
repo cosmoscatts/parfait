@@ -1,16 +1,23 @@
 import type { Settings } from '~/config'
 
-export type OptionRenderType = 'layoutRadio' | 'select' | 'switch' | 'colorPicker'
+type SwitchKey = {
+  [K in keyof Settings]: Settings[K] extends boolean ? K : never
+}[keyof Settings]
 
-type SettingProp = keyof Settings
-
-export interface Option {
-  prop: SettingProp
-  name?: string
-  type: OptionRenderType
-  options?: { label: string; value: string | number }[]
-  dependOn?: SettingProp
+type Choice<K extends keyof Settings> = {
+  label: string
+  value: Settings[K]
 }
+
+export type Option = {
+  name: string
+  dependOn?: SwitchKey
+} & (
+  | { type: 'switch'; prop: SwitchKey }
+  | { type: 'layoutRadio'; prop: 'layout'; options: Choice<'layout'>[] }
+  | { type: 'select'; prop: 'tabShapeStyle'; options: Choice<'tabShapeStyle'>[] }
+  | { type: 'select'; prop: 'animationMode'; options: Choice<'animationMode'>[] }
+)
 
 /**
  * 配置项按功能分类，折叠面板数据结构
@@ -21,12 +28,6 @@ export interface CollapseOption {
   data: Option[]
   disabledMsg?: string
 }
-
-// 设置项分类 (10)
-// 页面布局 - `layout` | `fixNav` | `showLogo` | `showTabs` | `showFoot` (5)
-// 主色调 - `themePrimaryColor` (1)
-// 页面功能 - `showTransitionAnimation` | `transitionAnimation` | `tabShapeStyle` |
-//           | `cacheTabs` (4)
 
 export const layoutOptions: CollapseOption[] = [
   {
@@ -41,10 +42,8 @@ export const layoutOptions: CollapseOption[] = [
           { label: '垂直模式', value: 'vertical' },
           { label: '水平模式', value: 'horizontal' },
         ],
-        dependOn: undefined,
       },
     ],
-    disabledMsg: undefined,
   },
   {
     name: '页面模块显示',
@@ -54,42 +53,25 @@ export const layoutOptions: CollapseOption[] = [
         prop: 'fixNav',
         name: '是否固定导航栏',
         type: 'switch',
-        options: undefined,
-        dependOn: undefined,
       },
       {
         prop: 'showLogo',
         name: '是否显示 Logo',
         type: 'switch',
-        options: undefined,
-        dependOn: undefined,
       },
       {
         prop: 'showTabs',
         name: '是否显示多页签',
         type: 'switch',
-        options: undefined,
-        dependOn: undefined,
       },
       {
         prop: 'showFoot',
         name: '是否显示底部栏',
         type: 'switch',
-        options: undefined,
-        dependOn: undefined,
       },
     ],
-    disabledMsg: undefined,
   },
 ]
-
-export const primaryColorOption: Option = {
-  prop: 'primaryColor',
-  name: '页面主色调',
-  type: 'colorPicker',
-  options: undefined,
-  dependOn: undefined,
-}
 
 export const funcOptions: CollapseOption[] = [
   {
@@ -110,7 +92,6 @@ export const funcOptions: CollapseOption[] = [
         prop: 'cacheTabs',
         name: '是否缓存多页签',
         type: 'switch',
-        options: undefined,
         dependOn: 'showTabs',
       },
     ],
@@ -124,8 +105,6 @@ export const funcOptions: CollapseOption[] = [
         prop: 'showAnimation',
         name: '是否显示页面切换动画',
         type: 'switch',
-        options: undefined,
-        dependOn: undefined,
       },
       {
         prop: 'animationMode',

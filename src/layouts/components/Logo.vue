@@ -1,28 +1,24 @@
 <script setup lang="ts">
-import { APP_LAYOUT_PARAMS, APP_META } from '~/config'
+import { APP_LAYOUT_PARAMS } from '~/config'
+import { findFirstRouteInPermission } from '~/utils/permission'
+
+defineOptions({ name: 'LayoutLogo' })
 
 const uiStore = useUiStore()
+const router = useRouter()
 const collapsed = computed(() => uiStore.collaspeSide.get())
 const isHorizontal = computed(() => uiStore.settings.layout === 'horizontal')
-
-onMounted(() => useLottie({
-  containerId: '#lottie-logo',
-  path: 'https://assets3.lottiefiles.com/packages/lf20_sfiiilbf.json',
-}))
+const showText = computed(() => isPC.value && (isHorizontal.value || !collapsed.value))
 </script>
 
 <template>
   <div
     v-if="uiStore.settings.showLogo"
-    flex-center
-    :class="{ 'ml-4': isHorizontal }"
-    :style="{
-      height: `${APP_LAYOUT_PARAMS.navHeight}px`,
-    }"
+    class="flex items-center shrink-0 cursor-pointer transition-all duration-200"
+    :class="showText ? 'px-4 justify-start' : 'justify-center'"
+    :style="{ height: `${APP_LAYOUT_PARAMS.navHeight}px` }"
+    @click="router.push(findFirstRouteInPermission(false))"
   >
-    <div id="lottie-logo" h40px />
-    <span v-if="isPC && (isHorizontal || !collapsed)" font="bold sans" ml4 text-20px>
-      {{ APP_META.name }}
-    </span>
+    <BrandLogo :size="28" :show-text="showText" />
   </div>
 </template>

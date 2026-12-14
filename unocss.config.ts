@@ -2,9 +2,7 @@ import {
   defineConfig,
   presetAttributify,
   presetIcons,
-  presetUno,
-  presetWebFonts,
-  presetWind,
+  presetWind3,
 } from 'unocss'
 
 export default defineConfig({
@@ -15,27 +13,26 @@ export default defineConfig({
     'flex-x-center': 'flex justify-center',
     'flex-y-center': 'flex items-center',
     'flex-col-center': 'flex-col flex-center',
-    'border-base': 'border-gray/20 dark:border-gray/15',
-    'icon-btn': 'op30 hover:op100 hover:bg-primary_hover',
-    'bg-body': 'bg-gray:15 dark:bg-[#17171A]',
-    'bg-nav': 'bg-white dark:bg-[#232324]',
-    'bg-side': 'bg-white dark:bg-[#232324]',
+    'border-base': 'border-[var(--pf-border)]',
+    'icon-btn': 'inline-flex items-center justify-center rounded-6px text-[var(--pf-text-2)] transition-colors duration-150 cursor-pointer hover:text-[var(--pf-text-1)] hover:bg-[var(--pf-bg-hover)]',
+    'bg-body': 'bg-[var(--pf-bg-canvas)]',
+    'bg-nav': 'bg-[var(--pf-bg-surface)]',
+    'bg-side': 'bg-[var(--pf-bg-surface)]',
+    'pf-surface': 'bg-[var(--pf-bg-surface)] border border-solid border-[var(--pf-border)] rounded-8px',
+    'pf-muted': 'text-[var(--pf-text-3)]',
   },
   presets: [
     presetAttributify(),
-    presetUno(),
     presetIcons({
-      scale: 1.2,
+      scale: 1.15,
     }),
-    presetWind(),
-    presetWebFonts({
-      fonts: {
-        sans: 'Inter',
-        mono: 'DM Mono',
-      },
-    }),
+    presetWind3(),
   ],
   theme: {
+    fontFamily: {
+      sans: "'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif",
+      mono: "'SFMono-Regular', ui-monospace, 'Cascadia Code', Consolas, monospace",
+    },
     breakpoints: {
       xs: '320px',
       sm: '640px',
@@ -48,12 +45,16 @@ export default defineConfig({
       primary: 'rgba(var(--primary-6),1)',
       primary_hover: 'rgba(var(--primary-5),1)',
       primary_click: 'rgba(var(--primary-7),1)',
+      primary_soft: 'var(--pf-primary-soft)',
+      primary_border: 'var(--pf-primary-border)',
       success: 'rgba(var(--success-6),1)',
       success_hover: 'rgba(var(--success-5),1)',
       success_click: 'rgba(var(--success-7),1)',
+      success_soft: 'var(--pf-success-soft)',
       warning: 'rgba(var(--warning-6),1)',
       warning_hover: 'rgba(var(--warning-5),1)',
       warning_click: 'rgba(var(--warning-7),1)',
+      warning_soft: 'var(--pf-warning-soft)',
       info: 'rgba(var(--info-6),1)',
       info_hover: 'rgba(var(--info-5),1)',
       info_click: 'rgba(var(--info-7),1)',

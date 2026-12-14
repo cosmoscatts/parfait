@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import type { StyleValue } from 'vue'
+
 import { addColorAlpha } from '~/utils'
 import { hexThemeColorValueMap } from '~/config'
+
+defineOptions({ name: 'TabButton' })
+defineSlots<{ close(): import('vue').VNode[] }>()
 
 const {
   title = '',
@@ -11,22 +15,19 @@ const {
   active?: boolean
 }>()
 
-const refTab = ref()
+const refTab = useTemplateRef('refTab')
 const hover = useElementHover(refTab)
 
 const uiStore = useUiStore()
 
 const tabStyle = computed(() => {
   const style: StyleValue = {}
-  const color = hexThemeColorValueMap[uiStore.settings.primaryColor]
+  const color = hexThemeColorValueMap[uiStore.settings.primaryColor] ?? '#165DFF'
   if (active) {
-    style.backgroundColor = addColorAlpha(
-      color,
-      isDark.value ? 0.15 : 0.1,
-    )
-  }
-  if (active || hover.value) {
-    style.borderColor = addColorAlpha(color, 0.3)
+    style.backgroundColor = addColorAlpha(color, isDark.value ? 0.16 : 0.08)
+    style.borderColor = addColorAlpha(color, isDark.value ? 0.42 : 0.32)
+  } else if (hover.value) {
+    style.borderColor = addColorAlpha(color, 0.25)
   }
   return style
 })
@@ -35,18 +36,18 @@ const tabStyle = computed(() => {
 <template>
   <span
     ref="refTab"
-    flex="center nowrap"
-    lt-sm="!min-w-70px" px-2 truncate
-    text="13px hover:primary"
-    border="1px #e5e7eb dark:#ffffff3d"
+    class="inline-flex items-center flex-nowrap h-26px px-2.5 rounded-6px text-12.5px leading-none whitespace-nowrap border border-solid border-[var(--pf-border)] bg-[var(--pf-bg-surface)] text-[var(--pf-text-2)] transition-all duration-150"
     :style="tabStyle"
     :class="{
-      'text-primary': active,
+      'font-medium !text-primary': active,
+      'hover:text-[var(--pf-text-1)]': !active,
     }"
   >
-    <span v-if="active" i-ri-price-tag-2-fill mr-1 />
-    <span v-else i-ri-price-tag-2-line mr-1 />
-    {{ title }}
+    <span
+      class="w-6px h-6px rounded-full mr-1.5 shrink-0 transition-colors"
+      :class="active ? 'bg-primary' : 'bg-[var(--pf-border-strong)]'"
+    />
+    <span>{{ title }}</span>
     <slot name="close" />
   </span>
 </template>
