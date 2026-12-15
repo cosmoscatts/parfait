@@ -72,17 +72,17 @@ const greeting = computed(() => {
   return t('晚上好')
 })
 
-const recentUsers = computed(() =>
-  [...users.value]
+const recentUsers = computed(() => {
+  return [...users.value]
     .sort((a, b) => (b.updateTime ?? '').localeCompare(a.updateTime ?? ''))
-    .slice(0, 5),
-)
+    .slice(0, 5)
+})
 
-const recentRoles = computed(() =>
-  [...roles.value]
+const recentRoles = computed(() => {
+  return [...roles.value]
     .sort((a, b) => b.updateTime.localeCompare(a.updateTime))
-    .slice(0, 4),
-)
+    .slice(0, 4)
+})
 
 const roleDistribution = computed<RoleDistribution[]>(() => {
   const total = users.value.length || 1

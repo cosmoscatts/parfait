@@ -56,12 +56,14 @@ const allCheckedKeys = computed<number[]>(() => {
   return keys
 })
 
-const selectedLeafCount = computed(() =>
-  allCheckedKeys.value.filter(key => formModel.menuIdList?.includes(key)).length,
-)
+const selectedLeafCount = computed(() => {
+  return allCheckedKeys.value.filter(key => formModel.menuIdList?.includes(key)).length
+})
 
-const isAllChecked = computed(() => allCheckedKeys.value.length > 0
-  && allCheckedKeys.value.every(key => formModel.menuIdList?.includes(key)))
+const isAllChecked = computed(() => {
+  return allCheckedKeys.value.length > 0
+    && allCheckedKeys.value.every(key => formModel.menuIdList?.includes(key))
+})
 
 function toggleChecked() {
   formModel.menuIdList = isAllChecked.value ? [] : [...allCheckedKeys.value]

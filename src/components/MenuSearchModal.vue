@@ -62,11 +62,11 @@ const entries = computed<SearchEntry[]>(() => [
 const filtered = computed(() => {
   const query = keyword.value.trim().toLowerCase()
   if (!query) return entries.value
-  return entries.value.filter(item =>
-    item.title.toLowerCase().includes(query)
-    || item.group.toLowerCase().includes(query)
-    || item.hint.toLowerCase().includes(query),
-  )
+  return entries.value.filter((item) => {
+    return item.title.toLowerCase().includes(query)
+      || item.group.toLowerCase().includes(query)
+      || item.hint.toLowerCase().includes(query)
+  })
 })
 
 watch(visible, async (open) => {

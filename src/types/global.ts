@@ -24,21 +24,3 @@ export interface Pagination {
   pageSize: number
   total?: number
 }
-
-// ----- Http -----
-
-type T = AnyObject | AnyObject[]
-
-export interface HttpParams extends AnyObject {
-  params?: T
-}
-
-export type GetParams = HttpParams
-
-export interface PostParams extends HttpParams {
-  body?: T
-}
-
-export type PutParams = PostParams
-
-export type DeleteParams = HttpParams

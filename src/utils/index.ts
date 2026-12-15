@@ -1,4 +1,3 @@
-export * from './axios'
 export * from './permission'
 export * from './color'
 export * from './object'
