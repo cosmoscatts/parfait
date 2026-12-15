@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { labelOf, t } from '~/i18n'
+
 import type { Option } from './options'
 import { funcOptions, layoutOptions } from './options'
 

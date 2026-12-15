@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { labelOf, t } from '~/i18n'
-import type { BellData, BellDataType } from './interfaces'
+
+import type { BellData, BellDataType } from './types'
 
 defineOptions({ name: 'BellMessage' })
 

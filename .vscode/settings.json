@@ -1,0 +1,28 @@
+{
+  "editor.formatOnSave": false,
+  "editor.codeActionsOnSave": [
+    "source.fixAll.eslint",
+    "source.fixAll.stylelint"
+  ],
+  "eslint.enable": true,
+  "eslint.codeActionsOnSave.mode": "all",
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+    "vue",
+    "css",
+    "postcss",
+    "scss",
+    "less",
+    "html",
+    "json",
+    "jsonc",
+    "json5",
+    "yaml",
+    "toml",
+    "markdown"
+  ],
+  "stylelint.validate": ["css", "scss", "less", "vue"]
+}

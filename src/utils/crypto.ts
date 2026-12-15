@@ -1,21 +1,15 @@
-import CryptoJS from 'crypto-js'
+import { AES, ECB, Pkcs7, Utf8 } from 'crypto-es'
 
+// 保持与旧版 CryptoJS 写入的本地令牌格式一致。
 const KEY = 'mt'
+const OPTIONS = { mode: ECB, padding: Pkcs7 }
 
-export const cryptoEncode = (data: string): string => {
-  if (!G.isString(data)) return ''
-  const encryptedData = CryptoJS.AES.encrypt(data, KEY, {
-    mode: CryptoJS.mode.ECB,
-    padding: CryptoJS.pad.Pkcs7,
-  }).toString()
-  return encryptedData
+export function cryptoEncode(data: string): string {
+  if (typeof data !== 'string') return ''
+  return AES.encrypt(data, KEY, OPTIONS).toString()
 }
 
-export const cryptoDecode = (data: string): string => {
-  if (!G.isString(data)) return ''
-  const decryptedData = CryptoJS.AES.decrypt(data, KEY, {
-    mode: CryptoJS.mode.ECB,
-    padding: CryptoJS.pad.Pkcs7,
-  })
-  return decryptedData.toString(CryptoJS.enc.Utf8)
+export function cryptoDecode(data: string): string {
+  if (typeof data !== 'string') return ''
+  return AES.decrypt(data, KEY, OPTIONS).toString(Utf8)
 }

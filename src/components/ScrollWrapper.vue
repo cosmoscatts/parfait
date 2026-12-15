@@ -8,7 +8,7 @@ defineSlots<{ default(): import('vue').VNode[] }>()
 const {
   options = {},
 } = defineProps<{
-  options: Options
+  options?: Options
 }>()
 
 const instance = shallowRef<BScroll>()

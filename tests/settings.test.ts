@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest'
 
-import { APP_SETTINGS } from '../src/config/settings.conf'
+import { APP_SETTINGS } from '../src/config/settings'
 import { funcOptions, layoutOptions } from '../src/layouts/components/settings-drawer/options'
-import { G } from '../src/utils/g'
+import { assignExisting, cloneJson } from '../src/utils/object'
 
 it('每项设置的默认值与控件类型、可选值相符', () => {
   for (const { data } of [...layoutOptions, ...funcOptions]) {
@@ -16,10 +16,10 @@ it('每项设置的默认值与控件类型、可选值相符', () => {
 })
 
 it('修改配置副本不改变原设置，应用时仅写入已有字段', () => {
-  const settings = G.clone(APP_SETTINGS)
+  const settings = cloneJson(APP_SETTINGS)
   const draft = { ...settings, showTabs: !settings.showTabs, obsolete: true }
   expect(settings.showTabs).toBe(APP_SETTINGS.showTabs)
-  G.assignObj(draft, settings)
+  assignExisting(draft, settings)
   expect(settings.showTabs).toBe(draft.showTabs)
   expect(settings).not.toHaveProperty('obsolete')
 })

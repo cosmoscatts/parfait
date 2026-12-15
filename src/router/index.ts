@@ -1,9 +1,11 @@
 import NProgress from 'nprogress'
-import 'nprogress/nprogress.css'
 import { createRouter, createWebHashHistory } from 'vue-router'
+
 import { BASE_LAYOUT, BLANK_LAYOUT } from './constants'
 import routes from './format-routes'
 import createRouterGuard from './guards'
+
+import 'nprogress/nprogress.css'
 
 NProgress.configure({ showSpinner: false, easing: 'ease', speed: 500 })
 
@@ -25,7 +27,7 @@ const router = createRouter({
         {
           path: '',
           name: 'NotFound',
-          component: () => import('~/pages/exception/404/index.vue'),
+          component: () => import('~/views/exception/404/index.vue'),
           meta: {
             title: '404',
           },

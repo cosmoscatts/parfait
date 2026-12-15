@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { labelOf } from '~/i18n'
+
 import TabItem from './tab-item/index.vue'
 
 defineOptions({ name: 'TheTabs' })
@@ -46,7 +47,7 @@ function getActiveTabClientX() {
   nextTick()
     .then(() => {
       if (refTab.value?.children?.length
-      && refTab.value.children[activeTabIndex.value]) {
+        && refTab.value.children[activeTabIndex.value]) {
         const activeTabEl = refTab.value.children[activeTabIndex.value]
         const { x, width } = activeTabEl.getBoundingClientRect()
         const clientX = x + width / 2

@@ -1,4 +1,5 @@
 import { APP_MENU } from '~/config'
+
 import { menusFor, readDemo, success } from '../demo'
 
 export const MenuApi = {

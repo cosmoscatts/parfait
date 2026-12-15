@@ -3,7 +3,8 @@ import { IconCalendar, IconMessage, IconNotification } from '@arco-design/web-vu
 import type { Component } from 'vue'
 
 import { labelOf, t } from '~/i18n'
-import type { BellData, BellTabData } from './interfaces'
+
+import type { BellData, BellTabData } from './types'
 
 import BellMessage from './BellMessage.vue'
 

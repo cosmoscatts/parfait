@@ -8,7 +8,7 @@ export default [
       {
         path: '',
         name: 'ErrorPage',
-        component: () => import('~/pages/exception/500/index.vue'),
+        component: () => import('~/views/exception/500/index.vue'),
         meta: {
           title: '500',
         },
@@ -22,7 +22,7 @@ export default [
       {
         path: '',
         name: 'NoPermission',
-        component: () => import('~/pages/exception/403/index.vue'),
+        component: () => import('~/views/exception/403/index.vue'),
         meta: {
           title: '403',
         },

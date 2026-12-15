@@ -1,7 +1,32 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest'
 
+import { TOKEN_KEY } from '../src/config'
 import { BaseRequest } from '../src/utils/request'
+import { Token } from '../src/utils/token'
+
+it('兼容旧版令牌，更新和清除后请求头跟随变化', async () => {
+  // 由 crypto-js 4.2.0 生成的测试数据。
+  localStorage.setItem(TOKEN_KEY, 'U2FsdGVkX19V6+ZJGRWnm4ZdSdig1DG4OahuZIwTrSMGXGlc69CTiOo4lixAy9wK')
+  const request = BaseRequest.instance()
+  request.axios.defaults.adapter = async config => ({
+    config,
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    data: config.headers.get('Authorization'),
+  })
+  const authorization = async () => (await request.axios.get('/session')).data
+  try {
+    expect(await authorization()).toBe('Bearer parfait-legacy-token')
+    Token.set('new-token')
+    expect(await authorization()).toBe('Bearer new-token')
+    Token.remove()
+    expect(await authorization()).toBeUndefined()
+  } finally {
+    Token.remove()
+  }
+})
 
 it('请求层只解包 Axios 响应，保留业务状态、消息和数据', async () => {
   const request = new BaseRequest(() => ({}))

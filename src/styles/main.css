@@ -1,7 +1,8 @@
 @import url('./transition.css');
 
 :root {
-  --pf-font-sans: 'Inter', -apple-system, blinkmacsystemfont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --pf-font-sans:
+    'Inter', -apple-system, blinkmacsystemfont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   --pf-font-mono: 'SFMono-Regular', ui-monospace, 'Cascadia Code', consolas, monospace;
 
   /* 表面色阶（浅色模式） */
@@ -56,8 +57,8 @@ html.dark {
   --pf-shadow-sm: 0 4px 12px rgb(0 0 0 / 34%);
   --pf-shadow-md: 0 12px 32px rgb(0 0 0 / 48%);
 
-  background: var(--pf-bg-canvas);
   color: var(--pf-text-1);
+  background: var(--pf-bg-canvas);
   color-scheme: dark;
 }
 
@@ -102,8 +103,8 @@ body[arco-theme='dark'] {
 }
 
 .arco-modal {
-  border-radius: var(--pf-radius-lg);
   overflow: hidden;
+  border-radius: var(--pf-radius-lg);
 }
 
 .arco-modal-header {
@@ -127,10 +128,10 @@ body[arco-theme='dark'] {
 }
 
 .arco-table-container {
-  border: 1px solid var(--pf-border);
-  border-radius: var(--pf-radius-md);
   overflow: hidden;
   background-color: var(--pf-bg-surface);
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-md);
 }
 
 .arco-table-th {
@@ -179,7 +180,9 @@ body .arco-picker:not(.arco-picker-disabled) {
   border-radius: var(--pf-radius-sm);
   background-color: var(--pf-bg-surface);
   border: 1px solid var(--pf-border);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 body .arco-input-wrapper:not(.arco-input-disabled):hover,
@@ -211,14 +214,14 @@ body .arco-picker.arco-picker-focused {
 }
 
 #nprogress .bar {
-  background: rgb(var(--primary-6));
-  opacity: 0.85;
   position: fixed;
-  z-index: 1031;
   top: 0;
   left: 0;
+  z-index: 1031;
   width: 100%;
   height: 2px;
+  background: rgb(var(--primary-6));
+  opacity: 0.85;
 }
 
 ::-webkit-scrollbar {

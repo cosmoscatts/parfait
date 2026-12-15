@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
 
-import { checkRoutePermission } from '../src/utils/permission'
 import { Conditional } from '../src/utils/conditional'
+import { checkRoutePermission } from '../src/utils/permission'
 
 describe('前端菜单权限', () => {
   const menus = () => [{

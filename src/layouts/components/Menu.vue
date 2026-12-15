@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 
-import { labelOf } from '~/i18n'
 import { APP_LAYOUT_PARAMS, APP_MENU } from '~/config'
+import { labelOf } from '~/i18n'
 import type { Menu } from '~/types'
 
 defineOptions({ name: 'LayoutMenu' })
@@ -125,12 +125,14 @@ const collapsed = computed(() => isVerticalAuto.value && uiStore.collaspeSide.ge
 .pf-menu-wrap :deep(.arco-menu-item),
 .pf-menu-wrap :deep(.arco-menu-inline-header),
 .pf-menu-wrap :deep(.arco-menu-pop-header) {
-  border-radius: var(--pf-radius-sm);
   margin-bottom: 3px;
   font-size: 13.5px;
   color: var(--pf-text-2);
   background-color: transparent;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  border-radius: var(--pf-radius-sm);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .pf-menu-wrap :deep(.arco-menu-vertical .arco-menu-item),
@@ -142,15 +144,15 @@ const collapsed = computed(() => isVerticalAuto.value && uiStore.collaspeSide.ge
 .pf-menu-wrap :deep(.arco-menu-item:hover),
 .pf-menu-wrap :deep(.arco-menu-inline-header:hover),
 .pf-menu-wrap :deep(.arco-menu-pop-header:hover) {
-  background-color: var(--pf-bg-subtle);
   color: var(--pf-text-1);
+  background-color: var(--pf-bg-subtle);
 }
 
 /* 仅对叶子菜单选中态施加柔和主题色胶囊，父级分组保持克制不抢视觉 */
 .pf-menu-wrap :deep(.arco-menu .arco-menu-inline-header.arco-menu-selected) {
-  background-color: transparent !important;
-  color: var(--pf-text-1);
   font-weight: 500;
+  color: var(--pf-text-1);
+  background-color: transparent !important;
 }
 
 .pf-menu-wrap :deep(.arco-menu .arco-menu-inline-header.arco-menu-selected .arco-icon) {
@@ -191,9 +193,9 @@ const collapsed = computed(() => isVerticalAuto.value && uiStore.collaspeSide.ge
 }
 
 .pf-menu-wrap :deep(.arco-menu-horizontal .arco-menu-inner) {
-  padding: 0;
   display: flex;
   align-items: center;
+  padding: 0;
 }
 
 .pf-menu-wrap :deep(.arco-menu-horizontal .arco-menu-overflow-wrap) {
@@ -208,15 +210,15 @@ const collapsed = computed(() => isVerticalAuto.value && uiStore.collaspeSide.ge
 }
 
 .pf-menu-wrap :deep(.arco-menu-collapse-button) {
-  border-radius: var(--pf-radius-sm);
+  color: var(--pf-text-2);
   background-color: var(--pf-bg-subtle);
   border: 1px solid var(--pf-border);
-  color: var(--pf-text-2);
+  border-radius: var(--pf-radius-sm);
 }
 
 .pf-menu-wrap :deep(.arco-menu-collapse-button:hover) {
-  background-color: var(--pf-bg-hover);
   color: var(--pf-text-1);
+  background-color: var(--pf-bg-hover);
 }
 
 .pf-menu-wrap :deep(.arco-menu-collapsed .arco-menu-collapse-button) {

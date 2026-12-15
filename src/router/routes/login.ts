@@ -7,7 +7,7 @@ export default {
     {
       path: '',
       name: 'Login',
-      component: () => import('~/pages/login/index.vue'),
+      component: () => import('~/views/login/index.vue'),
       meta: {
         title: '登录',
         requiresAuth: false,

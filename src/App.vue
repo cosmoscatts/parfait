@@ -39,5 +39,5 @@ useEventListener(window, 'storage', async (event) => {
 
 <template>
   <RouterView v-if="ready" />
-  <PreLoadPage v-else />
+  <AppPreloader v-else />
 </template>

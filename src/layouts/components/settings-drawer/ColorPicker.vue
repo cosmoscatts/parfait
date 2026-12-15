@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { IconCheck } from '@arco-design/web-vue/es/icon'
 
-import { labelOf } from '~/i18n'
 import { themeColorValueMap } from '~/config'
+import { labelOf } from '~/i18n'
 
 defineOptions({ name: 'ColorPicker' })
 

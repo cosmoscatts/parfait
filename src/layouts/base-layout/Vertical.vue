@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { APP_LAYOUT_PARAMS } from '~/config'
+
 import {
   BackTop,
   TheFoot,
@@ -8,7 +10,6 @@ import {
   TheSide,
   TheTabs,
 } from '../components'
-import { APP_LAYOUT_PARAMS } from '~/config'
 
 defineOptions({ name: 'VerticalLayout' })
 
@@ -58,8 +59,7 @@ watch(() => route.path, (val, old) => {
   const refTarget = uiStore.settings.fixNav
     ? refContentWrapper
     : refMainWrapper
-  if ((refTarget.value?.$el?.scrollTop ?? 0) === 0) return
-  useScrollTop(refTarget.value!.$el)
+  useScrollTop(refTarget.value?.$el)
 })
 </script>
 
@@ -67,9 +67,13 @@ watch(() => route.path, (val, old) => {
   <a-layout relative hw-screen bg-body of-hidden>
     <a-layout-sider
       v-if="!isMobile"
-      absolute top-0 left-0
-      h-full of-hidden
-      bg-side border-r="1px solid [var(--pf-border)]"
+      absolute
+      top-0
+      left-0
+      h-full
+      of-hidden
+      bg-side
+      border-r="1px solid [var(--pf-border)]"
       class="pf-sider"
       collapsible
       hide-trigger
@@ -84,7 +88,8 @@ watch(() => route.path, (val, old) => {
       id="main-wrapper"
       ref="refMainWrapper"
       absolute
-      h-full of="x-hidden y-auto"
+      h-full
+      of="x-hidden y-auto"
       class="transition-all duration-200"
       :style="{
         width: mainWrapperWidth,

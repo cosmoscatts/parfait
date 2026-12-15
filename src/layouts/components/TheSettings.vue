@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { IconSkin } from '@arco-design/web-vue/es/icon'
 
-import { t } from '~/i18n'
 import { APP_LAYOUT_PARAMS as PARAMS } from '~/config'
+import { t } from '~/i18n'
 
 import SettingsDrawer from './settings-drawer/index.vue'
 
@@ -71,14 +71,14 @@ function saveCurrentSettings() {
 
 <style scoped>
 .pf-settings-trigger {
-  box-shadow: var(--pf-shadow-sm);
+  color: var(--pf-text-1) !important;
   background: var(--pf-bg-elevated) !important;
   border: 1px solid var(--pf-border) !important;
-  color: var(--pf-text-1) !important;
+  box-shadow: var(--pf-shadow-sm);
 }
 
 .pf-settings-trigger:hover {
-  border-color: var(--pf-primary-border) !important;
   color: rgb(var(--primary-6)) !important;
+  border-color: var(--pf-primary-border) !important;
 }
 </style>

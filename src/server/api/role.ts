@@ -1,10 +1,10 @@
-import { roleLabel } from '~/i18n/demo'
 import { t } from '~/i18n'
+import { roleLabel } from '~/i18n/demo'
 import type { Role } from '~/types'
+
 import type { ListQuery } from '../demo'
 import {
   ADMIN_ROLE_ID,
-  ROLE_MENU,
   canAssign,
   currentAccount,
   failure,
@@ -13,6 +13,7 @@ import {
   menusFor,
   queryList,
   readDemo,
+  ROLE_MENU,
   saveDemo,
   success,
 } from '../demo'

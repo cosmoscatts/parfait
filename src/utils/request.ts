@@ -1,6 +1,5 @@
 import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
-import { createAxios } from './axios'
-import { Token } from './token'
+
 import type {
   AnyObject,
   DeleteParams,
@@ -9,6 +8,9 @@ import type {
   PutParams,
   Result,
 } from '~/types'
+
+import { createAxios } from './axios'
+import { Token } from './token'
 
 const createHeaders = () => {
   const token = Token.get()

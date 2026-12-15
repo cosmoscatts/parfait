@@ -3,7 +3,7 @@ import { afterEach, expect, it } from 'vitest'
 import { createApp } from 'vue'
 
 import { install } from '../src/modules/pinia'
-import { useAuthStore } from '../src/store/auth'
+import { useAuthStore } from '../src/stores/auth'
 import { avatarUrl } from '../src/utils/avatar'
 
 afterEach(() => {

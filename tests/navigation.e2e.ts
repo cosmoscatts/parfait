@@ -80,7 +80,9 @@ test('切换深色、布局、主题色和多页签，刷新后保持设置', as
 
 test('旧会话恢复、个人资料、安全设置和退出登录', async ({ page }) => {
   await page.evaluate(() => {
-    const auth = JSON.parse(sessionStorage.getItem('authStore')!)
+    const session = sessionStorage.getItem('authStore')
+    if (!session) throw new Error('缺少用于恢复测试的登录会话')
+    const auth = JSON.parse(session)
     auth.user.avatar = new URL('./assets/default-avatar-85ff2b27.jpg', document.baseURI).href
     sessionStorage.setItem('authStore', JSON.stringify(auth))
   })

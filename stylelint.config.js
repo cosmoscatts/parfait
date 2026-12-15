@@ -1,7 +1,3 @@
-export default {
-  extends: ['stylelint-config-standard'],
-  rules: {
-    'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['deep'] }],
-  },
-  overrides: [{ files: ['**/*.vue'], customSyntax: 'postcss-html' }],
-}
+import stylelint from '@cosmoscatts/lint-config/stylelint'
+
+export default stylelint()

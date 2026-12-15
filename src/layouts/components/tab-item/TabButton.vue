@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { StyleValue } from 'vue'
 
-import { addColorAlpha } from '~/utils'
 import { hexThemeColorValueMap } from '~/config'
+import { addColorAlpha } from '~/utils'
 
 defineOptions({ name: 'TabButton' })
 defineSlots<{ close(): import('vue').VNode[] }>()

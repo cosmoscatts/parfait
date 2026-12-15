@@ -1,17 +1,18 @@
-[build.environment]
-  NODE_VERSION = "22.23.3"
-  PNPM_FLAGS = "--frozen-lockfile"
-
 [build]
-  publish = "dist"
-  command = "pnpm build"
+publish = "dist"
+command = "pnpm build"
+
+[build.environment]
+NODE_VERSION = "22.23.3"
+PNPM_FLAGS = "--frozen-lockfile"
 
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+from = "/*"
+to = "/index.html"
+status = 200
 
 [[headers]]
-  for = "/manifest.webmanifest"
-  [headers.values]
-    Content-Type = "application/manifest+json"
+for = "/manifest.webmanifest"
+
+[headers.values]
+Content-Type = "application/manifest+json"

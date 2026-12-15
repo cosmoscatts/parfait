@@ -7,7 +7,7 @@ export default {
     {
       path: '',
       name: 'Dashboard',
-      component: () => import('~/pages/dashboard/index.vue'),
+      component: () => import('~/views/dashboard/index.vue'),
       meta: {
         title: '首页',
         requiresAuth: true,

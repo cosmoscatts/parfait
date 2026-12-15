@@ -4,7 +4,7 @@ type SwitchKey = {
   [K in keyof Settings]: Settings[K] extends boolean ? K : never
 }[keyof Settings]
 
-type Choice<K extends keyof Settings> = {
+interface Choice<K extends keyof Settings> {
   label: string
   value: Settings[K]
 }

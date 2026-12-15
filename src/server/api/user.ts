@@ -1,11 +1,10 @@
-import { userLabel } from '~/i18n/demo'
 import { t } from '~/i18n'
+import { userLabel } from '~/i18n/demo'
 import type { User } from '~/types'
-import { makeCredential } from './auth'
+
 import type { Account, DemoData, ListQuery } from '../demo'
 import {
   ADMIN_ID,
-  USER_MENU,
   canAssign,
   currentAccount,
   failure,
@@ -15,7 +14,9 @@ import {
   readDemo,
   saveDemo,
   success,
+  USER_MENU,
 } from '../demo'
+import { makeCredential } from './auth'
 
 export interface UserQuery extends ListQuery {
   username?: string

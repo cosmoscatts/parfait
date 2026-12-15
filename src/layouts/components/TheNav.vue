@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { IconSearch } from '@arco-design/web-vue/es/icon'
 
-import { t } from '~/i18n'
 import { APP_META, APP_LAYOUT_PARAMS as PARAMS } from '~/config'
+import { t } from '~/i18n'
 
-import Logo from './Logo.vue'
-import Menu from './Menu.vue'
 import {
   Avatar,
   Bell,
   FullScreen,
   ResponsivePanel,
 } from './navbar-items'
+
+import Logo from './Logo.vue'
+import Menu from './Menu.vue'
 
 defineOptions({ name: 'TheNav' })
 

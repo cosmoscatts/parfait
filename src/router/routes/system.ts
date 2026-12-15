@@ -11,7 +11,7 @@ export default {
     {
       path: 'user',
       name: 'User',
-      component: () => import('~/pages/user/index.vue'),
+      component: () => import('~/views/user/index.vue'),
       meta: {
         title: '用户管理',
         requiresAuth: true,
@@ -21,7 +21,7 @@ export default {
     {
       path: 'role',
       name: 'Role',
-      component: () => import('~/pages/role/index.vue'),
+      component: () => import('~/views/role/index.vue'),
       meta: {
         title: '角色管理',
         requiresAuth: true,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import BaseLayoutVertical from './Vertical.vue'
 import BaseLayoutHorizontal from './Horizontal.vue'
+import BaseLayoutVertical from './Vertical.vue'
 
 defineOptions({ name: 'BaseLayout' })
 

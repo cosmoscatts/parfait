@@ -1,9 +1,9 @@
 import type { RouteLocationNormalized } from 'vue-router'
 
-import { labelOf, t } from '~/i18n'
 import { APP_MENU } from '~/config'
-import type { Menu } from '~/types'
+import { labelOf, t } from '~/i18n'
 import { WHITE_LIST } from '~/router/constants'
+import type { Menu } from '~/types'
 
 function menuPaths(menus: Menu[]): string[] {
   return menus.flatMap(menu => menu.children ? menuPaths(menu.children) : menu.path ? [menu.path] : [])

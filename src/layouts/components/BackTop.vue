@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { IconUp } from '@arco-design/web-vue/es/icon'
 
-import { t } from '~/i18n'
 import { APP_LAYOUT_PARAMS as PARAMS } from '~/config'
+import { t } from '~/i18n'
 
 defineOptions({ name: 'BackTop' })
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { roleLabel, userLabel } from '~/i18n/demo'
 import { t } from '~/i18n'
+import { roleLabel, userLabel } from '~/i18n/demo'
 import { avatarUrl } from '~/utils/avatar'
 
 defineOptions({ name: 'NavbarAvatar' })
@@ -24,7 +24,7 @@ function logout() {
 }
 
 function onSelect<T extends string | number | Record<string, unknown> | undefined>(value: T) {
-  if (!G.isString(value)) return
+  if (typeof value !== 'string') return
   ;[
     () => router.push('/profile'),
     logout,

@@ -50,7 +50,8 @@ test('新增角色与用户、刷新、角色关联、编辑和删除', async ({
   const avatar = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 16
-    const ctx = canvas.getContext('2d')!
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('无法生成头像测试图片')
     ctx.fillStyle = '#165dff'
     ctx.fillRect(0, 0, 16, 16)
     return canvas.toDataURL()

@@ -1,7 +1,7 @@
 import dayjs from 'dayjs'
 
-import { t } from '~/i18n'
 import { APP_MENU } from '~/config'
+import { t } from '~/i18n'
 import type { Menu, PageData, Pagination, Result, Role, User } from '~/types'
 
 export const DEMO_KEY = 'PARFAIT_DEMO_V1'
@@ -130,12 +130,14 @@ function inRange(value: string, range?: string[]) {
 }
 
 export function queryList<T extends { name: string; createTime: string; updateTime: string }>(
-  items: T[], query: ListQuery, displayName?: (item: T) => string | undefined,
+  items: T[],
+  query: ListQuery,
+  displayName?: (item: T) => string | undefined,
 ): PageData<T> {
   const keyword = query.name?.trim().toLowerCase() ?? ''
   const matches = items.filter(item => (!keyword || item.name.toLowerCase().includes(keyword)
     || displayName?.(item)?.toLowerCase().includes(keyword))
-    && inRange(item.createTime, query.createTime) && inRange(item.updateTime, query.updateTime))
+  && inRange(item.createTime, query.createTime) && inRange(item.updateTime, query.updateTime))
   const total = matches.length
   if (!query.pageSize || query.pageSize < 1) return { total, records: matches }
   const size = query.pageSize

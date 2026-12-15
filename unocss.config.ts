@@ -30,8 +30,8 @@ export default defineConfig({
   ],
   theme: {
     fontFamily: {
-      sans: "'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif",
-      mono: "'SFMono-Regular', ui-monospace, 'Cascadia Code', Consolas, monospace",
+      sans: '\'Inter\', -apple-system, BlinkMacSystemFont, \'PingFang SC\', \'Hiragino Sans GB\', \'Microsoft YaHei\', sans-serif',
+      mono: '\'SFMono-Regular\', ui-monospace, \'Cascadia Code\', Consolas, monospace',
     },
     breakpoints: {
       xs: '320px',

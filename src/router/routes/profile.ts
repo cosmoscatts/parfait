@@ -7,7 +7,7 @@ export default {
     {
       path: '',
       name: 'Profile',
-      component: () => import('~/pages/profile/index.vue'),
+      component: () => import('~/views/profile/index.vue'),
       meta: {
         title: '个人资料',
         requiresAuth: true,

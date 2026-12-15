@@ -1,4 +1,5 @@
 import { t } from '~/i18n'
+
 import type { Account } from '../demo'
 import { ADMIN_ID, currentAccount, failure, publicUser, readDemo, saveDemo, success } from '../demo'
 
@@ -11,7 +12,10 @@ export async function makeCredential(password: string, salt = hex(crypto.getRand
   const encoder = new TextEncoder()
   const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits'])
   const bits = await crypto.subtle.deriveBits({
-    name: 'PBKDF2', hash: 'SHA-256', iterations: 100000, salt: encoder.encode(salt),
+    name: 'PBKDF2',
+    hash: 'SHA-256',
+    iterations: 100000,
+    salt: encoder.encode(salt),
   }, key, 256)
   return { salt, hash: hex(new Uint8Array(bits)) }
 }

@@ -44,7 +44,14 @@ const emit = defineEmits<{
             stroke="var(--pf-border-strong)"
             stroke-width="1.5"
           />
-          <line x1="16" y1="32" x2="128" y2="32" stroke="var(--pf-border)" stroke-width="1.5" />
+          <line
+            x1="16"
+            y1="32"
+            x2="128"
+            y2="32"
+            stroke="var(--pf-border)"
+            stroke-width="1.5"
+          />
           <circle cx="28" cy="23" r="2.5" fill="var(--pf-text-4)" />
           <circle cx="37" cy="23" r="2.5" fill="var(--pf-text-4)" />
           <circle cx="46" cy="23" r="2.5" fill="var(--pf-text-4)" />
@@ -87,7 +94,15 @@ const emit = defineEmits<{
               stroke-width="2"
               stroke-linecap="round"
             />
-            <line x1="63" y1="59" x2="73" y2="59" stroke="rgb(var(--primary-6))" stroke-width="1.75" stroke-linecap="round" />
+            <line
+              x1="63"
+              y1="59"
+              x2="73"
+              y2="59"
+              stroke="rgb(var(--primary-6))"
+              stroke-width="1.75"
+              stroke-linecap="round"
+            />
           </template>
           <template v-else>
             <path
@@ -98,7 +113,15 @@ const emit = defineEmits<{
               stroke-width="1.75"
               stroke-linejoin="round"
             />
-            <line x1="72" y1="55" x2="72" y2="64" stroke="rgb(var(--danger-6))" stroke-width="1.75" stroke-linecap="round" />
+            <line
+              x1="72"
+              y1="55"
+              x2="72"
+              y2="64"
+              stroke="rgb(var(--danger-6))"
+              stroke-width="1.75"
+              stroke-linecap="round"
+            />
             <circle cx="72" cy="69" r="1.4" fill="rgb(var(--danger-6))" />
           </template>
         </svg>

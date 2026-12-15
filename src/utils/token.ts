@@ -1,5 +1,6 @@
 import { TOKEN_KEY } from '~/config'
-import { cryptoDecode, cryptoEncode } from '~/utils'
+
+import { cryptoDecode, cryptoEncode } from './crypto'
 
 export const Token = {
   get: () => {

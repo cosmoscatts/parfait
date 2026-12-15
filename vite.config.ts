@@ -1,10 +1,10 @@
-import { resolve } from 'node:path'
-import { defineConfig } from 'vite'
 import Vue from '@vitejs/plugin-vue'
-import AutoImport from 'unplugin-auto-import/vite'
-import Components from 'unplugin-vue-components/vite'
-import { ArcoResolver } from 'unplugin-vue-components/resolvers'
+import { resolve } from 'node:path'
 import UnoCSS from 'unocss/vite'
+import AutoImport from 'unplugin-auto-import/vite'
+import { ArcoResolver } from 'unplugin-vue-components/resolvers'
+import Components from 'unplugin-vue-components/vite'
+import { defineConfig } from 'vite'
 
 export default defineConfig({
   base: './',
@@ -39,7 +39,8 @@ export default defineConfig({
       dirs: [
         'src/server/api',
         'src/composables',
-        'src/store',
+        'src/shared',
+        'src/stores',
       ],
       vueTemplate: true,
     }),

@@ -6,8 +6,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AuthApi } from '../src/server/api/auth'
 import { RoleApi } from '../src/server/api/role'
 import { UserApi } from '../src/server/api/user'
-import { DEMO_KEY, ROLE_MENU, USER_MENU, menusFor, readDemo } from '../src/server/demo'
-import { useAuthStore } from '../src/store/auth'
+import { DEMO_KEY, menusFor, readDemo, ROLE_MENU, USER_MENU } from '../src/server/demo'
+import { useAuthStore } from '../src/stores/auth'
 
 beforeEach(async () => {
   vi.stubGlobal('crypto', webcrypto)
@@ -81,7 +81,9 @@ it('保护内置管理员和当前账号，写入失败不留下半份数据', a
   expect((await RoleApi.deleteRole({ id: 1 })).code).not.toBe(0)
   expect((await RoleApi.updateRole({ ...readDemo().roles[0], menuIdList: [101] })).code).not.toBe(0)
   const previous = localStorage.getItem(DEMO_KEY)
-  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => { throw new Error('空间不足') })
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+    throw new Error('空间不足')
+  })
   expect((await UserApi.updateProfile({ name: '不应保存' })).code).not.toBe(0)
   expect(localStorage.getItem(DEMO_KEY)).toBe(previous)
 })

@@ -7,7 +7,7 @@ export default {
     {
       path: ':path(.*)',
       name: 'Redirect',
-      component: () => import('~/pages/redirect/index.vue'),
+      component: () => import('~/views/redirect/index.vue'),
       meta: {
         requiresAuth: true,
         cached: false,

@@ -28,11 +28,11 @@ Open [localhost:3333](http://localhost:3333/) and select **EN** in the top right
 
 Choose a demo account on the sign-in page to fill in its credentials. All three accounts start with the password `123456`.
 
-| Username | Initial role | Default access |
-| --- | --- | --- |
-| `admin` | Admin | Dashboard, Users, Roles and Profile |
-| `test2` | User admin | Dashboard, Users and Profile |
-| `test1` | Guest | Dashboard and Profile |
+| Username | Initial role | Default access                      |
+| -------- | ------------ | ----------------------------------- |
+| `admin`  | Admin        | Dashboard, Users, Roles and Profile |
+| `test2`  | User admin   | Dashboard, Users and Profile        |
+| `test1`  | Guest        | Dashboard and Profile               |
 
 1. Sign in as `admin`. Open a fresh tab in the same browser, navigate to the sign-in page and sign in as `test2`.
 2. In the second tab, press `⌘K` or `Ctrl+K` and search for “Roles”. The page is absent from the results. Opening `#/system/role` directly leads to a 403 page.
@@ -48,12 +48,12 @@ Choose a demo account on the sign-in page to fill in its credentials. All three 
 
 ## Where to start
 
-| To change | Open |
-| --- | --- |
-| Menus, routes and access checks | [Menu configuration](src/config/menu.conf.ts), [routes](src/router/routes), [route guard](src/router/guards/permission-guard.ts) |
-| Users, roles, avatars and passwords | [Pages](src/pages), [demo API](src/server/api), [local data](src/server/demo.ts) |
-| Sidebar and top navigation, tabs, 14 accent colors and dark mode | [Layouts](src/layouts), [settings](src/config/settings.conf.ts) |
-| Chinese and English text, including sample display names | [Translations](src/i18n), [language switch](src/components/LanguageToggle.vue) |
+| To change                                                        | Open                                                                                                                        |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Menus, routes and access checks                                  | [Menu configuration](src/config/menu.ts), [routes](src/router/routes), [route guard](src/router/guards/permission-guard.ts) |
+| Users, roles, avatars and passwords                              | [Pages](src/views), [demo API](src/server/api), [local data](src/server/demo.ts)                                            |
+| Sidebar and top navigation, tabs, 14 accent colors and dark mode | [Layouts](src/layouts), [settings](src/config/settings.ts)                                                                  |
+| Chinese and English text, including sample display names         | [Translations](src/i18n), [language switch](src/components/LanguageToggle.vue)                                              |
 
 ### Data and reset
 

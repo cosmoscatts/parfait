@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { APP_LAYOUT_PARAMS } from '~/config'
+
 import {
   BackTop,
   TheFoot,
@@ -7,7 +9,6 @@ import {
   TheSettings,
   TheTabs,
 } from '../components'
-import { APP_LAYOUT_PARAMS } from '~/config'
 
 defineOptions({ name: 'HorizontalLayout' })
 
@@ -43,8 +44,7 @@ watch(() => route.path, (val, old) => {
   const refTarget = uiStore.settings.fixNav
     ? refContentWrapper
     : refMainWrapper
-  if ((refTarget.value?.$el?.scrollTop ?? 0) === 0) return
-  useScrollTop(refTarget.value!.$el)
+  useScrollTop(refTarget.value?.$el)
 })
 </script>
 
@@ -52,7 +52,8 @@ watch(() => route.path, (val, old) => {
   <a-layout
     id="main-wrapper"
     ref="refMainWrapper"
-    hw-screen bg-body
+    hw-screen
+    bg-body
     of="x-hidden y-auto"
   >
     <a-layout-header

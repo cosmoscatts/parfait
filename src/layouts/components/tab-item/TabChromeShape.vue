@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { useMixinColor } from '~/utils'
+
 import {
   bgColor,
   hoverBgColor,
   mixColor,
   mixRatio,
 } from './constants'
-import { useMixinColor } from '~/utils'
 
 defineOptions({ name: 'TabChromeShape' })
 
@@ -21,9 +22,7 @@ const {
 
 const fill = computed(() => {
   const index = Number(isDark.value)
-  if (!active) return hover
-    ? hoverBgColor[index]
-    : bgColor[index]
+  if (!active) return hover ? hoverBgColor[index] : bgColor[index]
   return useMixinColor(
     mixColor[index],
     primaryColor,

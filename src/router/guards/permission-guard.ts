@@ -1,8 +1,8 @@
 import type { NavigationGuardNext, RouteLocationNormalized } from 'vue-router'
 
 import { t } from '~/i18n'
-import { checkRoutePermission, findFirstRouteInPermission } from '~/utils'
 import { NO_PERMISSION } from '~/router/constants'
+import { checkRoutePermission, findFirstRouteInPermission } from '~/utils'
 
 export default function createPermissionGuard(
   to: RouteLocationNormalized,
