@@ -15,8 +15,8 @@ const {
   active?: boolean
 }>()
 
-const refTab = useTemplateRef('refTab')
-const hover = useElementHover(refTab)
+const tabRef = useTemplateRef('tabRef')
+const hover = useElementHover(tabRef)
 
 const uiStore = useUiStore()
 
@@ -35,7 +35,7 @@ const tabStyle = computed(() => {
 
 <template>
   <span
-    ref="refTab"
+    ref="tabRef"
     class="inline-flex items-center flex-nowrap h-26px px-2.5 rounded-6px text-12.5px leading-none whitespace-nowrap border border-solid border-[var(--pf-border)] bg-[var(--pf-bg-surface)] text-[var(--pf-text-2)] transition-all duration-150"
     :style="tabStyle"
     :class="{

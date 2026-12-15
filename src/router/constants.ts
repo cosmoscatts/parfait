@@ -9,7 +9,7 @@ export const BLANK_LAYOUT = BlankLayout
 export const WHITE_LIST = [
   'Redirect',
   'Login',
-  'Profile',
+  'ProfilePage',
   'NoPermission',
   'NotFound',
   'ErrorPage',

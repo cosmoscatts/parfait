@@ -1,22 +1,22 @@
 export class Conditional {
-  static some(fns: [boolean, () => void][]): void {
-    fns.some(([f, fn]) => {
-      if (f) fn()
-      return f
+  static some(rules: [boolean, () => void][]): void {
+    rules.some(([matched, action]) => {
+      if (matched) action()
+      return matched
     })
   }
 
-  static someWithValue<R>(fns: [boolean, () => R][]): R | null {
-    for (const [f, fn] of fns) {
-      if (!f) continue
-      return fn()
+  static someWithValue<R>(rules: [boolean, () => R][]): R | null {
+    for (const [matched, action] of rules) {
+      if (!matched) continue
+      return action()
     }
     return null
   }
 
-  static each(fns: [boolean, () => void][]): void {
-    fns.forEach(([f, fn]) => {
-      if (f) fn()
+  static each(rules: [boolean, () => void][]): void {
+    rules.forEach(([matched, action]) => {
+      if (matched) action()
     })
   }
 }

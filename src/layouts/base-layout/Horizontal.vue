@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { APP_LAYOUT_PARAMS } from '~/config'
+import { scrollToTop } from '~/utils'
 
 import {
   BackTop,
@@ -36,22 +37,22 @@ const diffHeight = computed(() => {
 
 const responsivePadding = computed(() => (isMobile.value ? 12 : contentPadding))
 
-const refMainWrapper = useTemplateRef('refMainWrapper')
-const refContentWrapper = useTemplateRef('refContentWrapper')
+const mainWrapperRef = useTemplateRef('mainWrapperRef')
+const contentWrapperRef = useTemplateRef('contentWrapperRef')
 
-watch(() => route.path, (val, old) => {
-  if (val === old) return
-  const refTarget = uiStore.settings.fixNav
-    ? refContentWrapper
-    : refMainWrapper
-  useScrollTop(refTarget.value?.$el)
+watch(() => route.path, (nextPath, prevPath) => {
+  if (nextPath === prevPath) return
+  const targetRef = uiStore.settings.fixNav
+    ? contentWrapperRef
+    : mainWrapperRef
+  scrollToTop(targetRef.value?.$el)
 })
 </script>
 
 <template>
   <a-layout
     id="main-wrapper"
-    ref="refMainWrapper"
+    ref="mainWrapperRef"
     hw-screen
     bg-body
     of="x-hidden y-auto"
@@ -66,7 +67,7 @@ watch(() => route.path, (val, old) => {
     </a-layout-header>
     <a-layout
       id="content-wrapper"
-      ref="refContentWrapper"
+      ref="contentWrapperRef"
       :style="{
         marginTop: `${
           !uiStore.settings.fixNav

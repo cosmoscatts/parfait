@@ -14,7 +14,7 @@ const route = useRoute()
 const router = useRouter()
 const crumbs = ref<CrumbItem[]>([])
 
-function getBreadCrumbs() {
+function getBreadcrumbs() {
   const matched = route.matched.filter((item: RouteLocationMatched) => item.meta && item.meta.title)
   if (!matched.length) return
   crumbs.value = matched.map(item => ({
@@ -23,11 +23,11 @@ function getBreadCrumbs() {
   }))
 }
 
-getBreadCrumbs()
+getBreadcrumbs()
 watch(
   () => route.path,
   (path) => {
-    if (!path.startsWith('/redirect/')) getBreadCrumbs()
+    if (!path.startsWith('/redirect/')) getBreadcrumbs()
   },
 )
 

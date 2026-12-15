@@ -9,7 +9,7 @@ const {
   tabIdx?: number
 }>()
 
-const refForm = useTemplateRef('refForm')
+const formRef = useTemplateRef('formRef')
 const validateTrigger = ref<('change' | 'input' | 'focus' | 'blur')[]>(['change', 'input', 'focus'])
 
 const authStore = useAuthStore()
@@ -31,15 +31,15 @@ const formModel = reactive<FormModel>({
 
 function resetFormModel() {
   Object.assign(formModel, baseFormModel)
-  refForm.value?.clearValidate()
+  formRef.value?.clearValidate()
 }
 
 watch(() => tabIdx, resetFormModel)
 
 const router = useRouter()
 const saving = ref(false)
-async function onSubmit() {
-  if (saving.value || !refForm.value || await refForm.value.validate()) return
+async function handleSubmit() {
+  if (saving.value || !formRef.value || await formRef.value.validate()) return
   saving.value = true
   try {
     const result = await AuthApi.changePassword(formModel.password, formModel.newPass)
@@ -83,7 +83,7 @@ function validatePassword() {
       </p>
     </div>
 
-    <a-form ref="refForm" :model="formModel" layout="vertical" size="large">
+    <a-form ref="formRef" :model="formModel" layout="vertical" size="large">
       <a-form-item
         field="password"
         :label="t('旧密码')"
@@ -140,7 +140,7 @@ function validatePassword() {
         <a-button
           type="primary"
           :loading="saving"
-          @click="onSubmit"
+          @click="handleSubmit"
         >
           {{ t('更新密码') }}
         </a-button>

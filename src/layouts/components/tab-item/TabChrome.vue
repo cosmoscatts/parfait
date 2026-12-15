@@ -16,15 +16,15 @@ const {
   last?: boolean
 }>()
 
-const refTab = useTemplateRef('refTab')
-const hover = useElementHover(refTab)
+const tabRef = useTemplateRef('tabRef')
+const hover = useElementHover(tabRef)
 const uiStore = useUiStore()
 const primaryColor = computed(() => hexThemeColorValueMap[uiStore.settings.primaryColor] ?? '#165DFF')
 </script>
 
 <template>
   <div
-    ref="refTab"
+    ref="tabRef"
     class="relative inline-flex items-center h-32px px-20px mr-[-14px] cursor-pointer text-12.5px text-[var(--pf-text-2)] transition-colors duration-150 select-none"
     :class="{
       'z-10 font-medium !text-primary': active,

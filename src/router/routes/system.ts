@@ -10,7 +10,7 @@ export default {
   children: [
     {
       path: 'user',
-      name: 'User',
+      name: 'UserPage',
       component: () => import('~/views/user/index.vue'),
       meta: {
         title: '用户管理',
@@ -20,7 +20,7 @@ export default {
     },
     {
       path: 'role',
-      name: 'Role',
+      name: 'RolePage',
       component: () => import('~/views/role/index.vue'),
       meta: {
         title: '角色管理',

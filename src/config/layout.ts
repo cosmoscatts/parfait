@@ -8,7 +8,7 @@ export const APP_LAYOUT_PARAMS = {
   footHeight: 44,
   backTopRight: 20,
   backTopBottom: 74,
-  backTopvisibilityHeight: 240,
+  backTopVisibilityHeight: 240,
   settingsDrawerWidth: 344,
   settingsDrawerRight: 20,
   settingsDrawerBottom: 24,

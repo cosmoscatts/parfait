@@ -6,7 +6,7 @@ defineOptions({ name: 'LayoutLogo' })
 
 const uiStore = useUiStore()
 const router = useRouter()
-const collapsed = computed(() => uiStore.collaspeSide.get())
+const collapsed = computed(() => uiStore.collapseSide.get())
 const isHorizontal = computed(() => uiStore.settings.layout === 'horizontal')
 const showText = computed(() => isPC.value && (isHorizontal.value || !collapsed.value))
 </script>

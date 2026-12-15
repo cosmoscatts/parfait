@@ -12,16 +12,16 @@ describe('前端菜单权限', () => {
   }]
 
   it('可以访问已分配的二级菜单', () => {
-    expect(checkRoutePermission(menus(), { path: '/system/user', name: 'User' })).toBe(true)
+    expect(checkRoutePermission(menus(), { path: '/system/user', name: 'UserPage' })).toBe(true)
   })
 
   it('未分配的菜单和空菜单均不可访问', () => {
-    expect(checkRoutePermission(menus(), { path: '/system/role', name: 'Role' })).toBe(false)
-    expect(checkRoutePermission([], { path: '/system/user', name: 'User' })).toBe(false)
+    expect(checkRoutePermission(menus(), { path: '/system/role', name: 'RolePage' })).toBe(false)
+    expect(checkRoutePermission([], { path: '/system/user', name: 'UserPage' })).toBe(false)
   })
 
   it('保留个人资料白名单', () => {
-    expect(checkRoutePermission(menus(), { path: '/profile', name: 'Profile' })).toBe(true)
+    expect(checkRoutePermission(menus(), { path: '/profile', name: 'ProfilePage' })).toBe(true)
   })
 
   it('守卫同时满足多个条件时只执行首个匹配动作', () => {

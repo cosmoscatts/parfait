@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { APP_LAYOUT_PARAMS } from '~/config'
+import { scrollToTop } from '~/utils'
 
 import {
   BackTop,
@@ -40,26 +41,26 @@ const diffHeight = computed(() => {
 const mainWrapperWidth = computed(() => {
   return isMobile.value
     ? '100%'
-    : `calc(100% - ${uiStore.collaspeSide.get() ? sideCollapsedWidth : sideWidth}px)`
+    : `calc(100% - ${uiStore.collapseSide.get() ? sideCollapsedWidth : sideWidth}px)`
 })
 
 const mainWrapperLeft = computed(() => {
   return isMobile.value
     ? '0px'
-    : `${uiStore.collaspeSide.get() ? sideCollapsedWidth : sideWidth}px`
+    : `${uiStore.collapseSide.get() ? sideCollapsedWidth : sideWidth}px`
 })
 
 const responsivePadding = computed(() => (isMobile.value ? 12 : contentPadding))
 
-const refMainWrapper = useTemplateRef('refMainWrapper')
-const refContentWrapper = useTemplateRef('refContentWrapper')
+const mainWrapperRef = useTemplateRef('mainWrapperRef')
+const contentWrapperRef = useTemplateRef('contentWrapperRef')
 
-watch(() => route.path, (val, old) => {
-  if (val === old) return
-  const refTarget = uiStore.settings.fixNav
-    ? refContentWrapper
-    : refMainWrapper
-  useScrollTop(refTarget.value?.$el)
+watch(() => route.path, (nextPath, prevPath) => {
+  if (nextPath === prevPath) return
+  const targetRef = uiStore.settings.fixNav
+    ? contentWrapperRef
+    : mainWrapperRef
+  scrollToTop(targetRef.value?.$el)
 })
 </script>
 
@@ -79,14 +80,14 @@ watch(() => route.path, (val, old) => {
       hide-trigger
       :width="sideWidth"
       :collapsed-width="sideCollapsedWidth"
-      :collapsed="uiStore.collaspeSide.get()"
+      :collapsed="uiStore.collapseSide.get()"
     >
       <TheSide hw-full />
     </a-layout-sider>
 
     <a-layout
       id="main-wrapper"
-      ref="refMainWrapper"
+      ref="mainWrapperRef"
       absolute
       h-full
       of="x-hidden y-auto"
@@ -106,7 +107,7 @@ watch(() => route.path, (val, old) => {
       </a-layout-header>
       <a-layout
         id="content-wrapper"
-        ref="refContentWrapper"
+        ref="contentWrapperRef"
         :style="{
           marginTop: `${
             !uiStore.settings.fixNav

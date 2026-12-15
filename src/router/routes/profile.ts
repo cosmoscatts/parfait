@@ -6,7 +6,7 @@ export default {
   children: [
     {
       path: '',
-      name: 'Profile',
+      name: 'ProfilePage',
       component: () => import('~/views/profile/index.vue'),
       meta: {
         title: '个人资料',

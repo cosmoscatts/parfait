@@ -88,7 +88,7 @@ function execute(entry?: SearchEntry) {
   else entry.action?.()
 }
 
-function onKeydown(event: KeyboardEvent) {
+function handleKeydown(event: KeyboardEvent) {
   if (event.target !== inputRef.value || event.isComposing || !filtered.value.length) return
   if (event.key === 'ArrowDown') {
     event.preventDefault()
@@ -120,7 +120,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
     align-center
     unmount-on-close
   >
-    <div class="bg-[var(--pf-bg-surface)]" @keydown="onKeydown">
+    <div class="bg-[var(--pf-bg-surface)]" @keydown="handleKeydown">
       <div class="flex items-center gap-2.5 px-4 py-3 border-b border-b-solid border-[var(--pf-border)]">
         <IconSearch class="text-[var(--pf-text-3)] text-16px shrink-0" />
         <input

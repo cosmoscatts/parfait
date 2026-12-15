@@ -72,4 +72,4 @@ export class BaseRequest {
   }
 }
 
-export const R = BaseRequest.instance()
+export const request = BaseRequest.instance()

@@ -12,7 +12,7 @@ defineProps<{ targetContainer: string }>()
 <template>
   <a-back-top
     :target-container="targetContainer"
-    :visible-height="PARAMS.backTopvisibilityHeight"
+    :visible-height="PARAMS.backTopVisibilityHeight"
   >
     <button
       type="button"

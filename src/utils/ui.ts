@@ -1,7 +1,7 @@
 import { defaultThemeColors, THEME_MODE_KEY } from '~/config'
 
-export function createPrimaryColor(colorName: string) {
-  if (!defaultThemeColors.map(i => i.prop).includes(colorName)) return
+export function applyPrimaryColor(colorName: string) {
+  if (!defaultThemeColors.map(color => color.prop).includes(colorName)) return
   Array.from({ length: 10 }).forEach((_, index) => {
     document.body.style.setProperty(`--primary-${index + 1}`, `var(--${colorName}-${index + 1})`)
   })

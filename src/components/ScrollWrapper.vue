@@ -13,18 +13,18 @@ const {
 
 const instance = shallowRef<BScroll>()
 
-const refWrapper = useTemplateRef('refWrapper')
-const refContent = useTemplateRef('refContent')
+const wrapperRef = useTemplateRef('wrapperRef')
+const contentRef = useTemplateRef('contentRef')
 
 const isScrollY = computed(() => Boolean(options.scrollY))
 
 const create = () => {
-  if (!refWrapper.value) return
-  instance.value = new BScroll(refWrapper.value, options)
+  if (!wrapperRef.value) return
+  instance.value = new BScroll(wrapperRef.value, options)
 }
 
-const { width, height } = useElementSize(refContent)
-const { width: wrapperWidth } = useElementSize(refWrapper)
+const { width, height } = useElementSize(contentRef)
+const { width: wrapperWidth } = useElementSize(wrapperRef)
 watch(
   [
     width,
@@ -40,9 +40,9 @@ defineExpose({ instance })
 </script>
 
 <template>
-  <div ref="refWrapper" h-full text-left>
+  <div ref="wrapperRef" h-full text-left>
     <div
-      ref="refContent"
+      ref="contentRef"
       inline-block
       :class="{ 'h-full': !isScrollY }"
     >

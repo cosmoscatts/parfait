@@ -9,8 +9,8 @@ import SettingsDrawer from './settings-drawer/index.vue'
 defineOptions({ name: 'TheSettings' })
 
 const uiStore = useUiStore()
-const refButton = useTemplateRef('refButton')
-const hover = useElementHover(() => refButton.value?.$el)
+const buttonRef = useTemplateRef('buttonRef')
+const hover = useElementHover(() => buttonRef.value?.$el)
 const showSettingsDrawer = ref(false)
 
 function saveCurrentSettings() {
@@ -30,7 +30,7 @@ function saveCurrentSettings() {
   >
     <a-button
       v-if="!showSettingsDrawer"
-      ref="refButton"
+      ref="buttonRef"
       size="large"
       :shape="hover ? 'round' : 'circle'"
       :aria-label="t('页面风格设置')"

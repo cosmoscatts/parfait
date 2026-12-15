@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { useMixinColor } from '~/utils'
+import { mixColor } from '~/utils'
 
 import {
   bgColor,
   hoverBgColor,
-  mixColor,
+  mixBgColor,
   mixRatio,
 } from './constants'
 
@@ -23,8 +23,8 @@ const {
 const fill = computed(() => {
   const index = Number(isDark.value)
   if (!active) return hover ? hoverBgColor[index] : bgColor[index]
-  return useMixinColor(
-    mixColor[index],
+  return mixColor(
+    mixBgColor[index],
     primaryColor,
     mixRatio[index],
   )

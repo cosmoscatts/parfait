@@ -46,7 +46,7 @@ const selectedKeys = computed(() => {
   return allOptions.filter(i => i.path === route.path).map(j => j.key)
 })
 const isVerticalAuto = computed(() => uiStore.settings.layout === 'vertical' && !mode && showCollapseButton !== false)
-const collapsed = computed(() => isVerticalAuto.value && uiStore.collaspeSide.get())
+const collapsed = computed(() => isVerticalAuto.value && uiStore.collapseSide.get())
 </script>
 
 <template>
@@ -66,7 +66,7 @@ const collapsed = computed(() => isVerticalAuto.value && uiStore.collaspeSide.ge
       auto-open-selected
       :breakpoint="isVerticalAuto ? 'lg' : undefined"
       :show-collapse-button="showCollapseButton"
-      @collapse="uiStore.collaspeSide.toggle"
+      @collapse="uiStore.collapseSide.toggle"
     >
       <template v-for="{ key, title, path, icon, children } of menuOptions" :key="key">
         <template v-if="children?.length">

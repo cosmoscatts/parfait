@@ -1,6 +1,6 @@
 import BTween from 'b-tween'
 
-export function useScrollTop(
+export function scrollToTop(
   target: HTMLElement | undefined,
   easing = 'quartOut',
   duration = 500,

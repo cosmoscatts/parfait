@@ -22,7 +22,7 @@ const {
 const visible = defineModel<boolean>('visible', { default: false })
 const emit = defineEmits<{ 'save-role': [data: Role] }>()
 
-const refForm = useTemplateRef('refForm')
+const formRef = useTemplateRef('formRef')
 const validateTrigger = ref<('change' | 'input' | 'focus' | 'blur')[]>(['change', 'input'])
 const formModel = reactive<Role>({})
 const isAdminRole = computed(() => type === 'edit' && formModel.id === ADMIN_ROLE_ID)
@@ -36,11 +36,11 @@ watch(visible, (open) => {
     description: source.description ?? '',
     menuIdList: [...(source.menuIdList ?? [])],
   })
-  refForm.value?.clearValidate()
+  formRef.value?.clearValidate()
 })
 
 async function handleOk() {
-  if (saving || !refForm.value || await refForm.value.validate()) return
+  if (saving || !formRef.value || await formRef.value.validate()) return
   emit('save-role', cloneJson(formModel))
 }
 
@@ -49,10 +49,10 @@ const allCheckedKeys = computed<number[]>(() => {
   const dfs = (list: number[], node: TreeNodeData) => {
     if (!node.children?.length && typeof node.key === 'number') list.push(node.key)
     if (node.children?.length) {
-      node.children.forEach((i: TreeNodeData) => dfs(list, i))
+      node.children.forEach((child: TreeNodeData) => dfs(list, child))
     }
   }
-  menuTreeData.forEach((i: TreeNodeData) => dfs(keys, i))
+  menuTreeData.forEach((node: TreeNodeData) => dfs(keys, node))
   return keys
 })
 
@@ -87,7 +87,7 @@ function toggleChecked() {
       {{ t('系统管理员角色须保留全部页面权限；修改其他角色权限后，对应已登录会话将自动失效并要求重新登录。') }}
     </a-alert>
 
-    <a-form ref="refForm" :model="formModel" layout="vertical">
+    <a-form ref="formRef" :model="formModel" layout="vertical">
       <a-form-item
         field="name"
         :label="t('角色名称')"

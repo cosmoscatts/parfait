@@ -25,8 +25,8 @@ const {
 const visible = defineModel<boolean>('visible', { default: false })
 const emit = defineEmits<{ 'save-user': [data: User] }>()
 
-const uploader = useTemplateRef('uploader')
-const refForm = useTemplateRef('refForm')
+const uploaderRef = useTemplateRef('uploaderRef')
+const formRef = useTemplateRef('formRef')
 const validateTrigger = ref<('change' | 'input' | 'focus' | 'blur')[]>(['change', 'input'])
 
 const formModel = reactive<User & { checkPass?: string }>({})
@@ -44,7 +44,7 @@ watch(visible, (open) => {
     password: '',
     checkPass: '',
   })
-  refForm.value?.clearValidate()
+  formRef.value?.clearValidate()
 })
 
 function checkPassword(value: string, done: (message?: string) => void) {
@@ -52,7 +52,7 @@ function checkPassword(value: string, done: (message?: string) => void) {
 }
 
 async function handleOk() {
-  if (saving || uploader.value?.reading || !refForm.value || await refForm.value.validate()) return
+  if (saving || uploaderRef.value?.reading || !formRef.value || await formRef.value.validate()) return
   const { id, username, name, avatar, roleId, password } = formModel
   emit('save-user', { id, username, name, avatar, roleId, password: type === 'add' ? password : undefined })
 }
@@ -64,7 +64,7 @@ async function handleOk() {
     width="min(540px, calc(100vw - 32px))"
     unmount-on-close
     :mask-closable="false"
-    :ok-loading="saving || uploader?.reading"
+    :ok-loading="saving || uploaderRef?.reading"
     :ok-text="type === 'add' ? t('添加') : t('更新')"
     @ok="handleOk"
     @cancel="!saving && (visible = false)"
@@ -77,9 +77,9 @@ async function handleOk() {
       {{ t('内置系统管理员的账号与角色受保护，仅支持修改名称和头像。') }}
     </a-alert>
 
-    <a-form ref="refForm" :model="formModel" layout="vertical">
+    <a-form ref="formRef" :model="formModel" layout="vertical">
       <a-form-item field="avatar" :label="t('头像')" hide-asterisk>
-        <AvatarUpload ref="uploader" v-model:avatar="formModel.avatar" />
+        <AvatarUpload ref="uploaderRef" v-model:avatar="formModel.avatar" />
       </a-form-item>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">

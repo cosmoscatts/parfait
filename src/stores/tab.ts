@@ -7,14 +7,14 @@ export const useTabStore = defineStore(
     const tabs = ref<Tab[]>([])
     const cachedTabNames = computed<string[]>(() => { // 记录访问过的缓存页面
       const names = tabs.value
-        .filter(i => !!i.cached && !!i.name)
-        .map(j => j.name)
+        .filter(tab => !!tab.cached && !!tab.name)
+        .map(tab => tab.name)
       return [...new Set(names).values()]
     })
 
     const addTab = (tab: Tab) => {
       return new Promise((resolve) => {
-        if (tab.path && !tabs.value.map(i => i.path).includes(tab.path)) {
+        if (tab.path && !tabs.value.map(item => item.path).includes(tab.path)) {
           tabs.value.push(cloneJson(tab))
         }
         resolve({ tabs })
@@ -23,7 +23,7 @@ export const useTabStore = defineStore(
 
     const removeOneTab = (tab: Tab) => {
       return new Promise((resolve) => {
-        const index = tabs.value.findIndex(i => i.path === tab.path)
+        const index = tabs.value.findIndex(item => item.path === tab.path)
         if (~index) {
           tabs.value.splice(index, 1)
         }
@@ -40,9 +40,9 @@ export const useTabStore = defineStore(
 
     const removeListTabs = (list: Tab[]) => {
       return new Promise((resolve) => {
-        const pathList = list.map(i => i.path) || []
+        const pathList = list.map(item => item.path) || []
         if (pathList.length) {
-          tabs.value = [...tabs.value.filter(i => !pathList.includes(i.path))]
+          tabs.value = [...tabs.value.filter(item => !pathList.includes(item.path))]
         }
         resolve({ tabs })
       })

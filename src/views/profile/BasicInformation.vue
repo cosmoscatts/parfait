@@ -9,19 +9,19 @@ const {
   tabIdx?: number
 }>()
 
-const refForm = useTemplateRef('refForm')
+const formRef = useTemplateRef('formRef')
 const authStore = useAuthStore()
 const { saving, submit } = useRecordEditor()
 const formModel = reactive({ name: authStore.user?.name ?? '' })
 
 function resetFormModel() {
   formModel.name = authStore.user?.name ?? ''
-  refForm.value?.clearValidate()
+  formRef.value?.clearValidate()
 }
 watch(() => tabIdx, resetFormModel)
 
-async function onSubmit() {
-  if (!refForm.value || await refForm.value.validate()) return
+async function handleSubmit() {
+  if (!formRef.value || await formRef.value.validate()) return
   if (await submit(() => UserApi.updateProfile({ name: formModel.name }), t('信息更新成功'))) resetFormModel()
 }
 </script>
@@ -37,7 +37,7 @@ async function onSubmit() {
       </p>
     </div>
 
-    <a-form ref="refForm" :model="formModel" layout="vertical" size="large">
+    <a-form ref="formRef" :model="formModel" layout="vertical" size="large">
       <a-form-item :label="t('登录账号')">
         <a-input :model-value="authStore.user?.username ?? ''" disabled />
       </a-form-item>
@@ -63,7 +63,7 @@ async function onSubmit() {
         <a-button
           type="primary"
           :loading="saving"
-          @click="onSubmit"
+          @click="handleSubmit"
         >
           {{ t('更新信息') }}
         </a-button>

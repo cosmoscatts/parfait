@@ -31,24 +31,24 @@ function addTab() {
 addTab()
 watch(() => route.path, addTab)
 
-const refTab = useTemplateRef('refTab')
-const refContainer = useTemplateRef('refContainer')
-const refScrollWrapper = useTemplateRef('refScrollWrapper')
+const tabRef = useTemplateRef('tabRef')
+const containerRef = useTemplateRef('containerRef')
+const scrollWrapperRef = useTemplateRef('scrollWrapperRef')
 
 const activeTabIndex = computed(() => {
   const redirectPrefix = '/redirect'
   const activePath = route.path.startsWith(redirectPrefix)
     ? route.path.substring(redirectPrefix.length)
     : route.path
-  return tabs.value.findIndex(i => i.path === activePath)
+  return tabs.value.findIndex(tab => tab.path === activePath)
 })
 
 function getActiveTabClientX() {
   nextTick()
     .then(() => {
-      if (refTab.value?.children?.length
-        && refTab.value.children[activeTabIndex.value]) {
-        const activeTabEl = refTab.value.children[activeTabIndex.value]
+      if (tabRef.value?.children?.length
+        && tabRef.value.children[activeTabIndex.value]) {
+        const activeTabEl = tabRef.value.children[activeTabIndex.value]
         const { x, width } = activeTabEl.getBoundingClientRect()
         const clientX = x + width / 2
         useTimeoutFn(() => {
@@ -58,12 +58,12 @@ function getActiveTabClientX() {
     })
 }
 
-const { width: refContainerWidth, left: refContainerLeft } = useElementBounding(refContainer)
+const { width: containerWidth, left: containerLeft } = useElementBounding(containerRef)
 function handleScroll(clientX: number) {
-  const scroll = refScrollWrapper.value?.instance
+  const scroll = scrollWrapperRef.value?.instance
   if (!scroll) return
-  const currentX = clientX - refContainerLeft.value
-  const deltaX = currentX - refContainerWidth.value / 2
+  const currentX = clientX - containerLeft.value
+  const deltaX = currentX - containerWidth.value / 2
   const { maxScrollX, x: leftX } = scroll
   const rightX = maxScrollX - leftX
   const update = deltaX > 0 ? Math.max(-deltaX, rightX) : Math.min(-deltaX, -leftX)
@@ -74,12 +74,12 @@ watch(activeTabIndex, getActiveTabClientX, { immediate: true })
 
 <template>
   <div
-    ref="refContainer"
+    ref="containerRef"
     class="of-hidden w-full px-3 bg-[var(--pf-bg-surface)] border-b border-b-solid border-[var(--pf-border)]"
   >
-    <ScrollWrapper ref="refScrollWrapper" :options="{ scrollX: true, scrollY: false, click: true }">
+    <ScrollWrapper ref="scrollWrapperRef" :options="{ scrollX: true, scrollY: false, click: true }">
       <div
-        ref="refTab"
+        ref="tabRef"
         class="h-full"
         :class="chrome
           ? 'flex items-end pr-6'
