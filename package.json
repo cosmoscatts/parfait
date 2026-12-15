@@ -39,7 +39,7 @@
     "vue-router": "^4.6.0"
   },
   "devDependencies": {
-    "@cosmoscatts/lint-config": "0.1.1",
+    "@cosmoscatts/lint-config": "0.1.2",
     "@iconify-json/bytesize": "^1.2.0",
     "@iconify-json/carbon": "^1.2.0",
     "@iconify-json/ri": "^1.2.0",

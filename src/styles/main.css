@@ -1,9 +1,9 @@
-@import url('./transition.css');
+@import url("./transition.css");
 
 :root {
   --pf-font-sans:
-    'Inter', -apple-system, blinkmacsystemfont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  --pf-font-mono: 'SFMono-Regular', ui-monospace, 'Cascadia Code', consolas, monospace;
+    "Inter", -apple-system, blinkmacsystemfont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --pf-font-mono: "SFMono-Regular", ui-monospace, "Cascadia Code", consolas, monospace;
 
   /* 表面色阶（浅色模式） */
   --pf-bg-canvas: #f5f6f8;
@@ -78,7 +78,7 @@ body,
 }
 
 /* 同步 Arco 深色模式基础背景变量，让卡片与抽屉融入统一色阶 */
-body[arco-theme='dark'] {
+body[arco-theme="dark"] {
   --color-bg-1: #111214;
   --color-bg-2: #18191c;
   --color-bg-3: #202226;

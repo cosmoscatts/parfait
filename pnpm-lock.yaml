@@ -52,8 +52,8 @@ importers:
         version: 4.6.5(vue@3.5.47(typescript@5.9.3))
     devDependencies:
       '@cosmoscatts/lint-config':
-        specifier: 0.1.1
-        version: 0.1.1(@typescript-eslint/typescript-estree@8.75.0(typescript@5.9.3))(@typescript-eslint/utils@8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.47)(eslint@10.17.0(jiti@2.7.0))(stylelint@16.26.1(typescript@5.9.3))(vitest@4.1.12(@types/node@22.20.8)(jsdom@27.4.0)(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1)))
+        specifier: 0.1.2
+        version: 0.1.2(@typescript-eslint/typescript-estree@8.75.0(typescript@5.9.3))(@typescript-eslint/utils@8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.47)(eslint@10.17.0(jiti@2.7.0))(stylelint@16.26.1(typescript@5.9.3))(vitest@4.1.12(@types/node@22.20.8)(jsdom@27.4.0)(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1)))
       '@iconify-json/bytesize':
         specifier: ^1.2.0
         version: 1.2.2
@@ -336,8 +336,8 @@ packages:
     resolution: {integrity: sha512-tEj8X2No2A1c9NDnZECxiiJ8TP3vmFlN9tLlLeSaMqVW4tUmVG2R4qpv/eP4zymWxnymYLkLcIYVV0VcWj3RCQ==}
     engines: {node: '>= 20.12.0'}
 
-  '@cosmoscatts/lint-config@0.1.1':
-    resolution: {integrity: sha512-x0MVNuMwbCjpn17/142AKNFsh+CwBEK7v4lHuBNJFnMCTaosBReyvBbMShr9I9vPPSWMOjE7MqevoSt6OPT/og==}
+  '@cosmoscatts/lint-config@0.1.2':
+    resolution: {integrity: sha512-+WSRb4GE5H5ejmkyzcAEwOIuDHbt/CXD7/0YPD5G9CaVz8aChPypQBYXb+MmNqnWMS9nCikXFfuCeKMkyD/wcw==}
     engines: {node: ^22.14.0 || >=24.0.0}
     hasBin: true
     peerDependencies:
@@ -3859,7 +3859,7 @@ snapshots:
       fast-wrap-ansi: 0.2.4
       sisteransi: 2.0.1
 
-  '@cosmoscatts/lint-config@0.1.1(@typescript-eslint/typescript-estree@8.75.0(typescript@5.9.3))(@typescript-eslint/utils@8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.47)(eslint@10.17.0(jiti@2.7.0))(stylelint@16.26.1(typescript@5.9.3))(vitest@4.1.12(@types/node@22.20.8)(jsdom@27.4.0)(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1)))':
+  '@cosmoscatts/lint-config@0.1.2(@typescript-eslint/typescript-estree@8.75.0(typescript@5.9.3))(@typescript-eslint/utils@8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.47)(eslint@10.17.0(jiti@2.7.0))(stylelint@16.26.1(typescript@5.9.3))(vitest@4.1.12(@types/node@22.20.8)(jsdom@27.4.0)(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1)))':
     dependencies:
       '@antfu/eslint-config': 10.0.0(@typescript-eslint/typescript-estree@8.75.0(typescript@5.9.3))(@typescript-eslint/utils@8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3))(@unocss/eslint-plugin@66.14.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.47)(eslint-plugin-format@2.0.1(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(vitest@4.1.12(@types/node@22.20.8)(jsdom@27.4.0)(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1)))
       '@unocss/eslint-plugin': 66.14.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3)
