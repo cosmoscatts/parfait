@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { APP_LAYOUT_PARAMS } from '~/config'
+import { isMobile } from '~/shared/display'
 import { scrollToTop } from '~/utils'
 
 import {

@@ -1,69 +1,80 @@
 import { t } from '~/i18n'
+import router from '~/router'
 import { AuthApi } from '~/server/api/auth'
-import { menusFor, publicUser, readDemo } from '~/server/demo'
-import type { Menu, User } from '~/types'
-import { Token } from '~/utils/token'
+import type { Session } from '~/types'
+import { availableMenus, checkRoutePermission } from '~/utils/permission'
 
-export const useAuthStore = defineStore(
-  'authStore',
-  () => {
-    const user = ref<User>()
-    const version = ref(0)
-    const hasLogin = ref(false)
-    const menus = ref<Menu[]>([])
+export const useAuthStore = defineStore('authStore', () => {
+  const session = shallowRef<Session>()
+  const user = computed(() => session.value?.user)
+  const hasLogin = computed(() => !!session.value)
+  const menus = computed(() => session.value?.menus ?? [])
+  const actions = computed(() => session.value?.actions ?? [])
+  let initialized = false
+  let generation = 0
+  let restoring: Promise<boolean> | undefined
 
-    function logout() {
-      hasLogin.value = false
-      user.value = undefined
-      menus.value = []
-      version.value = 0
-      Token.remove()
-      return useTabStore().removeAllTabs()
-    }
+  async function logout() {
+    generation++
+    restoring = undefined
+    session.value = undefined
+    initialized = true
+    useTabStore().removeAllTabs()
+    await AuthApi.logout()
+  }
 
-    function applyUser(account: User) {
-      const allowed = menusFor(account.role?.menuIdList ?? [])
-      if (!allowed.length) return false
-      user.value = account
-      menus.value = allowed
-      hasLogin.value = true
-      return true
-    }
+  function applySession(next: Session) {
+    const allowed = availableMenus(next.menus, router, next.actions)
+    if (!allowed.length) return false
+    const tabs = useTabStore()
+    tabs.tabs = tabs.tabs.filter((tab) => {
+      const route = router.resolve(tab.path)
+      return route.name === tab.name && route.meta.requiresAuth
+        && checkRoutePermission(allowed, route, next.actions)
+    })
+    session.value = { ...next, menus: allowed }
+    initialized = true
+    return true
+  }
 
-    async function login(username: string, password: string) {
-      const result = await AuthApi.login(username, password)
-      if (!result.data) return result.message
+  async function login(username: string, password: string) {
+    const request = ++generation
+    restoring = undefined
+    const result = await AuthApi.login(username, password)
+    if (request !== generation) return t('登录状态已失效')
+    if (result.code !== 0 || !result.data) return result.message || t('登录失败')
+    useTabStore().removeAllTabs()
+    if (!applySession(result.data)) {
       await logout()
-      if (!applyUser(result.data.user)) return t('当前角色没有可访问的页面')
-      version.value = result.data.version
+      return t('当前角色没有可访问的页面')
     }
+  }
 
-    // 账号、密码或权限发生变化时，不能沿用上次登录的菜单快照。
-    function refreshSession() {
-      if (!hasLogin.value) return false
-      const data = readDemo()
-      const account = data.users.find(item => item.id === user.value?.id)
-      if (account && account.version === version.value && applyUser(publicUser(account, data.roles))) return true
-      logout()
+  async function refreshSession() {
+    const request = ++generation
+    const next = await AuthApi.restore()
+    // 已退出或已启动新会话时，丢弃旧请求的结果。
+    if (request !== generation) return hasLogin.value
+    if (!next || (session.value && next.subject !== session.value.subject) || !applySession(next)) {
+      await logout()
       return false
     }
+    return true
+  }
 
-    return { user, version, hasLogin, menus, login, logout, refreshSession }
-  },
-  {
-    persist: {
-      storage: sessionStorage,
-      afterHydrate({ store }) {
-        // 旧会话中打包后的默认头像带有上次构建的哈希，保留用户自定义头像。
-        const user: User | undefined = store.user
-        const prefix = new URL('./assets/default-avatar-', document.baseURI).href
-        if (user?.avatar?.startsWith(prefix) && /^[\w-]+\.jpg$/.test(user.avatar.slice(prefix.length))) {
-          user.avatar = undefined
-        }
-      },
-    },
-  },
-)
+  function restoreSession() {
+    if (initialized) return Promise.resolve(hasLogin.value)
+    if (!restoring) {
+      const pending = refreshSession().finally(() => {
+        if (restoring === pending) restoring = undefined
+      })
+      restoring = pending
+    }
+    return restoring
+  }
+
+  return { user, hasLogin, menus, actions, login, logout, restoreSession, refreshSession }
+})
 
 if (import.meta.hot) {
   import.meta.hot.accept(acceptHMRUpdate(useAuthStore, import.meta.hot))

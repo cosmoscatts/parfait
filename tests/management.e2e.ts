@@ -166,3 +166,24 @@ test('部分授权编辑时不扩大权限，其他标签页修改角色后旧�
   await operator.goto('/#/system/role')
   await expect(operator.getByText('查询角色')).toBeVisible()
 })
+
+test('只有角色管理权限时进入系统分组，授权树只包含可分配页面', async ({ page }) => {
+  await login(page, 'admin', '123456')
+  await expect(page).toHaveURL(/#\/dashboard$/)
+  await page.goto('/#/system/role')
+  await page.getByRole('row').filter({ hasText: '用户管理员' }).getByText('编辑').click()
+  const modal = page.locator('.arco-modal')
+  for (const title of ['首页', '用户管理', '角色管理']) {
+    await modal.locator('.arco-tree-node').filter({ hasText: new RegExp('^' + title + '$') }).locator('.arco-checkbox').click()
+  }
+  await modal.getByText('更新', { exact: true }).click()
+  await expect(modal).toBeHidden()
+  await logout(page)
+  await login(page, 'test2', '123456')
+  await expect(page).toHaveURL(/#\/system\/role$/)
+  await page.goto('/#/system')
+  await expect(page.getByText('查询角色')).toBeVisible()
+  await page.getByRole('button', { name: '添加', exact: true }).click()
+  await expect(modal.getByText('已选 0 / 1 个页面')).toBeVisible()
+  await expect(modal.getByText('用户管理', { exact: true })).toHaveCount(0)
+})

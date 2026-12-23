@@ -2,12 +2,16 @@ import type { Role } from './role'
 
 export interface User {
   id?: number
+  builtIn?: boolean
   username?: string
   name?: string
-  password?: string
   avatar?: string
   roleId?: number
   role?: Role
   createTime?: string
   updateTime?: string
+}
+
+export interface UserForm extends Pick<User, 'id' | 'username' | 'name' | 'avatar' | 'roleId'> {
+  password?: string
 }

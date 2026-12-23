@@ -12,23 +12,9 @@ const {
 } = defineProps<{
   roleOptions?: SelectOptionData[]
 }>()
-const emit = defineEmits<{ 'fetch-data': [query: UserQuery] }>()
-const getBaseFormModel = (): UserQuery => ({
-  username: '',
-  name: '',
-  roleId: undefined,
-  createTime: [],
-  updateTime: [],
-})
-const formModel = ref(getBaseFormModel())
+const formModel = defineModel<UserQuery>({ required: true })
+const emit = defineEmits<{ search: []; reset: [] }>()
 const expanded = ref(false)
-const search = () => emit('fetch-data', formModel.value)
-function reset() {
-  formModel.value = getBaseFormModel()
-  search()
-}
-
-search()
 </script>
 
 <template>
@@ -36,7 +22,7 @@ search()
     :model="formModel"
     layout="vertical"
     class="pf-search-form mb-4 pb-4 border-b border-b-solid border-[var(--pf-border-subtle)]"
-    @submit="search"
+    @submit="emit('search')"
   >
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] gap-x-4 gap-y-3 items-end">
       <a-form-item field="username" :label="t('账号')" class="!mb-0">
@@ -44,7 +30,6 @@ search()
           v-model="formModel.username"
           :placeholder="t('请输入用户账号')"
           allow-clear
-          @press-enter="search"
         />
       </a-form-item>
 
@@ -53,7 +38,6 @@ search()
           v-model="formModel.name"
           :placeholder="t('请输入名称')"
           allow-clear
-          @press-enter="search"
         />
       </a-form-item>
 
@@ -67,13 +51,13 @@ search()
       </a-form-item>
 
       <div class="flex flex-wrap items-center gap-2 lg:justify-end lg:gap-1">
-        <a-button type="primary" @click="search">
+        <a-button type="primary" html-type="submit">
           <template #icon>
             <IconSearch />
           </template>
           {{ t('搜索') }}
         </a-button>
-        <a-button @click="reset">
+        <a-button @click="emit('reset')">
           <template #icon>
             <IconRefresh />
           </template>

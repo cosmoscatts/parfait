@@ -4,10 +4,11 @@ import type { Router } from 'vue-router'
 import createPermissionGuard from './permission-guard'
 
 export default function createRouterGuard(router: Router) {
-  router.beforeEach((to, from, next) => {
+  router.beforeEach((to) => {
     NProgress.start()
-    createPermissionGuard(to, from, next)
+    return createPermissionGuard(to)
   })
+  router.onError(() => NProgress.done())
   router.afterEach(() => {
     NProgress.done()
   })

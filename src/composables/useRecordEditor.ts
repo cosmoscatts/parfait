@@ -1,9 +1,8 @@
 import { t } from '~/i18n'
 import type { Result } from '~/types'
+import { showRequestError } from '~/utils/request'
 
 export function useRecordEditor() {
-  const router = useRouter()
-  const auth = useAuthStore()
   const saving = ref(false)
   const modalVisible = ref(false)
 
@@ -17,15 +16,10 @@ export function useRecordEditor() {
         return false
       }
       modalVisible.value = false
-      if (!auth.refreshSession()) {
-        Message.warning(t('账号或权限发生变化，请重新登录'))
-        await router.replace('/login')
-        return false
-      }
       Message.success(message)
       return true
-    } catch {
-      Message.error(t('操作失败，请检查浏览器存储和安全上下文'))
+    } catch (error) {
+      showRequestError(error, t('操作失败'))
       return false
     } finally {
       saving.value = false

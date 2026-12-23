@@ -2,7 +2,9 @@
 
 简体中文 · [English](README.en.md) · [贡献指南](CONTRIBUTING.md) · [更新记录](CHANGELOG.md)
 
-一个用 Vue 3 和 TypeScript 编写的轻量管理后台模板。用三个演示账号，就能比较同一套页面在不同角色下的表现，从菜单和快捷搜索一直看到路由拦截和权限变更后的会话失效。克隆后即可在浏览器里运行，无需搭建后端。
+基于 Vue 3、TypeScript 和 Arco Design 的轻量企业后台脚手架。内置布局、用户管理和角色授权。三个演示账号可在浏览器里直接体验菜单、快捷搜索、路由拦截和跨标签页会话失效。
+
+[开发第一个业务页](docs/first-page.md) · [接入已有后端](docs/backend.md) · [AI 开发约定](AGENTS.md)
 
 ![Parfait 管理员工作台，展示角色成员分布、当前权限和最近更新的用户](docs/images/dashboard-zh.png)
 
@@ -48,12 +50,12 @@ pnpm dev
 
 ## 用作项目起点
 
-| 需要修改的内容                              | 相关代码                                                                                                       |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| 菜单、路由和访问规则                        | [菜单配置](src/config/menu.ts)、[路由表](src/router/routes)、[路由守卫](src/router/guards/permission-guard.ts) |
-| 用户、角色、头像与密码                      | [业务页面](src/views)、[演示接口](src/server/api)、[本地数据](src/server/demo.ts)                              |
-| 横向和侧栏导航、页签、14 种主题色和深浅模式 | [布局组件](src/layouts)、[默认设置](src/config/settings.ts)                                                    |
-| 中英文案与示例数据的显示                    | [语言模块](src/i18n)、[语言切换按钮](src/components/LanguageToggle.vue)                                        |
+| 需要修改的内容                              | 相关代码                                                                                                             |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 菜单、路由和访问规则                        | [演示菜单](src/server/demo/menus.ts)、[路由表](src/router/routes)、[路由守卫](src/router/guards/permission-guard.ts) |
+| 用户、角色、头像与密码                      | [业务页面](src/views)、[演示接口](src/server/api)、[本地数据](src/server/demo/storage.ts)                            |
+| 横向和侧栏导航、页签、14 种主题色和深浅模式 | [布局组件](src/layouts)、[默认设置](src/config/settings.ts)                                                          |
+| 中英文案与示例数据的显示                    | [语言模块](src/i18n)、[语言切换按钮](src/components/LanguageToggle.vue)                                              |
 
 ### 数据与重置
 

@@ -3,8 +3,7 @@ import { IconLock } from '@arco-design/web-vue/es/icon'
 import type { SelectOptionData } from '@arco-design/web-vue/es/select/interface'
 
 import { t } from '~/i18n'
-import { ADMIN_ID } from '~/server/demo'
-import type { User } from '~/types'
+import type { User, UserForm } from '~/types'
 
 import AvatarUpload from './AvatarUpload.vue'
 
@@ -23,14 +22,14 @@ const {
 }>()
 
 const visible = defineModel<boolean>('visible', { default: false })
-const emit = defineEmits<{ 'save-user': [data: User] }>()
+const emit = defineEmits<{ 'save-user': [data: UserForm] }>()
 
 const uploaderRef = useTemplateRef('uploaderRef')
 const formRef = useTemplateRef('formRef')
 const validateTrigger = ref<('change' | 'input' | 'focus' | 'blur')[]>(['change', 'input'])
 
-const formModel = reactive<User & { checkPass?: string }>({})
-const isBuiltInAdmin = computed(() => type === 'edit' && formModel.id === ADMIN_ID)
+const formModel = reactive<UserForm & { checkPass?: string }>({})
+const isBuiltInAdmin = computed(() => type === 'edit' && user.builtIn)
 
 watch(visible, (open) => {
   if (!open) return

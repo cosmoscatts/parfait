@@ -1,29 +1,34 @@
-import type { NavigationGuardNext, RouteLocationNormalized } from 'vue-router'
+import axios from 'axios'
+import type { RouteLocationNormalized } from 'vue-router'
 
 import { t } from '~/i18n'
 import { NO_PERMISSION } from '~/router/constants'
-import { checkRoutePermission, findFirstRouteInPermission } from '~/utils'
+import { checkRoutePermission, findFirstRouteInPermission, menuPaths } from '~/utils/permission'
+import { showRequestError } from '~/utils/request'
 
-export default function createPermissionGuard(
-  to: RouteLocationNormalized,
-  _from: RouteLocationNormalized,
-  next: NavigationGuardNext,
-) {
+export default async function createPermissionGuard(to: RouteLocationNormalized) {
   const auth = useAuthStore()
-  let loggedIn = false
+  const isLogin = to.name === 'Login'
+  if (!isLogin && to.meta.requiresAuth === false) return true
   try {
-    loggedIn = auth.refreshSession()
-  } catch {
-    auth.logout()
-    Message.error(t('无法读取演示数据，请检查浏览器存储'))
+    if (!await auth.restoreSession()) {
+      if (isLogin) return true
+      if (to.path !== '/') Message.error(t('请登录'))
+      return '/login'
+    }
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      await auth.logout()
+      return isLogin ? true : '/login'
+    }
+    showRequestError(error, t('会话恢复失败，请重试'))
+    return isLogin ? true : { path: '/500', query: { retry: to.fullPath } }
   }
-  if (!loggedIn) {
-    if (!to.meta.requiresAuth) return next()
-    if (to.path !== '/') Message.error(t('请登录'))
-    return next('/login')
+  if (to.path === '/' || isLogin) return findFirstRouteInPermission()
+  if (to.matched.at(-1)?.meta.menuGroup) {
+    return menuPaths(auth.menus).find(path => path.startsWith(to.path + '/')) ?? NO_PERMISSION
   }
-  if (to.path === '/' || to.name === 'Login') return next(findFirstRouteInPermission())
-  if (!to.meta.requiresAuth || checkRoutePermission(auth.menus, to)) return next()
+  if (to.meta.requiresAuth && checkRoutePermission(auth.menus, to, auth.actions)) return true
   Message.error(t('没有权限哦，请联系管理员'))
-  next(NO_PERMISSION)
+  return NO_PERMISSION
 }

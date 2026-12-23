@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { t } from '~/i18n'
+import { AuthApi } from '~/server/api/auth'
+import { showRequestError } from '~/utils/request'
 
 defineOptions({ name: 'SecuritySettings' })
 
@@ -50,8 +52,8 @@ async function handleSubmit() {
     await authStore.logout()
     await router.replace('/login')
     Message.success(t('密码修改成功，请重新登录'))
-  } catch {
-    Message.error(t('密码修改失败，请检查浏览器存储和安全上下文'))
+  } catch (error) {
+    showRequestError(error, t('密码修改失败'))
   } finally {
     saving.value = false
   }

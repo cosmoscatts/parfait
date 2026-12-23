@@ -30,3 +30,16 @@ describe('前端菜单权限', () => {
     expect(next).toHaveBeenCalledExactlyOnceWith('首页')
   })
 })
+
+it('详情页可复用列表权限，菜单高亮不会授予权限，编辑操作单独检查', () => {
+  const menus = [{ id: 103, title: '供应商管理', path: '/suppliers' }]
+  const path = '/suppliers/001'
+  const name = 'SupplierDetailPage'
+  const meta = { activeMenu: '/suppliers' }
+  expect(checkRoutePermission(menus, { path, name, meta })).toBe(false)
+  const detail = { path, name, meta: { ...meta, accessMenu: '/suppliers' } }
+  expect(checkRoutePermission(menus, detail)).toBe(true)
+  const edit = { path, name, meta: { ...detail.meta, action: 'supplier:edit' } }
+  expect(checkRoutePermission(menus, edit)).toBe(false)
+  expect(checkRoutePermission(menus, edit, ['supplier:edit'])).toBe(true)
+})

@@ -2,7 +2,6 @@
 import type { TreeNodeData } from '@arco-design/web-vue'
 
 import { t } from '~/i18n'
-import { ADMIN_ROLE_ID } from '~/server/demo'
 import type { Role } from '~/types'
 import { cloneJson } from '~/utils/object'
 
@@ -25,7 +24,7 @@ const emit = defineEmits<{ 'save-role': [data: Role] }>()
 const formRef = useTemplateRef('formRef')
 const validateTrigger = ref<('change' | 'input' | 'focus' | 'blur')[]>(['change', 'input'])
 const formModel = reactive<Role>({})
-const isAdminRole = computed(() => type === 'edit' && formModel.id === ADMIN_ROLE_ID)
+const isAdminRole = computed(() => type === 'edit' && role.builtIn)
 
 watch(visible, (open) => {
   if (!open) return
@@ -143,6 +142,7 @@ function toggleChecked() {
             <a-button
               type="text"
               size="mini"
+              :disabled="isAdminRole"
               @click="toggleChecked"
             >
               {{ isAllChecked ? t('取消全选') : t('全选') }}
@@ -153,6 +153,8 @@ function toggleChecked() {
               v-if="menuTreeData?.length > 0"
               v-model:checked-keys="formModel.menuIdList"
               checked-strategy="child"
+              default-expand-all
+              :disabled="isAdminRole"
               :checkable="true"
               :show-line="true"
               :data="menuTreeData"

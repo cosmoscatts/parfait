@@ -1,19 +1,10 @@
 <script setup lang="ts">
-import type { Component } from 'vue'
-
-import { APP_LAYOUT_PARAMS, APP_MENU } from '~/config'
-import { labelOf } from '~/i18n'
+import { APP_LAYOUT_PARAMS } from '~/config'
 import type { Menu } from '~/types'
 
-defineOptions({ name: 'LayoutMenu' })
+import MenuItems from './MenuItems.vue'
 
-interface MenuOption {
-  key: string
-  title: string
-  path?: string
-  icon?: Component
-  children?: MenuOption[]
-}
+defineOptions({ name: 'LayoutMenu' })
 
 const { mode, showCollapseButton = true } = defineProps<{
   mode?: 'vertical' | 'horizontal'
@@ -24,26 +15,19 @@ const route = useRoute()
 const uiStore = useUiStore()
 const authStore = useAuthStore()
 
-const generateMenuOption = (menuItem: Menu): MenuOption => {
-  const { iconMap } = APP_MENU
-  const { id, title, icon, path, children } = menuItem
-  return {
-    key: String(id),
-    title: labelOf(title),
-    path,
-    icon: (icon && iconMap[icon]) ? iconMap[icon] : undefined,
-    children: children?.map((child: Menu) => generateMenuOption(child)),
+function findMenu(menus: Menu[], path: string): Menu | undefined {
+  for (const menu of menus) {
+    if (menu.path === path) return menu
+    if (menu.children) {
+      const child = findMenu(menu.children, path)
+      if (child) return child
+    }
   }
 }
 
-const menuOptions = computed<MenuOption[]>(() => (
-  authStore.menus.map(i => generateMenuOption(i))
-))
 const selectedKeys = computed(() => {
-  const allOptions = menuOptions.value.flatMap((i) => {
-    return i.children ? [i, ...i.children] : [i]
-  })
-  return allOptions.filter(i => i.path === route.path).map(j => j.key)
+  const current = findMenu(authStore.menus, route.meta.activeMenu ?? route.path)
+  return current ? [String(current.id)] : []
 })
 const isVerticalAuto = computed(() => uiStore.settings.layout === 'vertical' && !mode && showCollapseButton !== false)
 const collapsed = computed(() => isVerticalAuto.value && uiStore.collapseSide.get())
@@ -68,41 +52,7 @@ const collapsed = computed(() => isVerticalAuto.value && uiStore.collapseSide.ge
       :show-collapse-button="showCollapseButton"
       @collapse="uiStore.collapseSide.toggle"
     >
-      <template v-for="{ key, title, path, icon, children } of menuOptions" :key="key">
-        <template v-if="children?.length">
-          <a-sub-menu :key="key">
-            <template v-if="icon" #icon>
-              <Component :is="icon" />
-            </template>
-            <template #title>
-              {{ title }}
-            </template>
-            <RouterLink
-              v-for="{ key: childKey, title: childTitle, path: childPath, icon: childIcon } of children"
-              :key="childPath"
-              :to="childPath!"
-              class="no-underline"
-            >
-              <a-menu-item :key="childKey">
-                <template v-if="childIcon" #icon>
-                  <Component :is="childIcon" />
-                </template>
-                {{ childTitle }}
-              </a-menu-item>
-            </RouterLink>
-          </a-sub-menu>
-        </template>
-        <template v-else>
-          <RouterLink :to="path!" class="no-underline">
-            <a-menu-item :key="key">
-              <template v-if="icon" #icon>
-                <Component :is="icon" />
-              </template>
-              {{ title }}
-            </a-menu-item>
-          </RouterLink>
-        </template>
-      </template>
+      <MenuItems :menus="authStore.menus" />
     </a-menu>
   </div>
 </template>

@@ -3,11 +3,11 @@ import { IconLineHeight, IconPlus, IconRefresh } from '@arco-design/web-vue/es/i
 import type { SelectOptionData } from '@arco-design/web-vue/es/select/interface'
 
 import { labelOf, t } from '~/i18n'
-import { roleLabel, userLabel } from '~/i18n/demo'
-import type { UserQuery } from '~/server/api/user'
-import { ADMIN_ID } from '~/server/demo'
-import type { User } from '~/types'
+import { roleLabel, UserApi, userLabel, type UserQuery } from '~/server/api/user'
+import { formatDate } from '~/shared/date'
+import type { User, UserForm } from '~/types'
 import { avatarUrl } from '~/utils/avatar'
+import { showRequestError } from '~/utils/request'
 
 import { columns as baseColumns } from './columns'
 
@@ -18,7 +18,21 @@ defineOptions({ name: 'UserPage' })
 
 type TableDensity = 'mini' | 'small' | 'medium' | 'large'
 
-const { records, pagination, loading, search, loadPage, formatRowIndex } = usePagedList<User, UserQuery>(UserApi.fetchUserList)
+const { records, pagination, loading, search, loadPage, changePageSize, formatRowIndex } = usePagedList<User, UserQuery>(UserApi.fetchUserList)
+const getBaseFormModel = (): UserQuery => ({
+  username: '',
+  name: '',
+  roleId: undefined,
+  createTime: [],
+  updateTime: [],
+})
+const query = ref(getBaseFormModel())
+function resetQuery() {
+  query.value = getBaseFormModel()
+  search(query.value)
+}
+search(query.value)
+
 const { saving, modalVisible, submit } = useRecordEditor()
 const modalType = ref<'add' | 'edit'>('add')
 const selectedUser = ref<User>({})
@@ -36,7 +50,7 @@ const roleOptions = computed(() => rawRoles.value.map(item => ({ ...item, label:
 const filterOptions = computed(() => roleOptions.value.map(({ label, value }) => ({ label, value })))
 UserApi.fetchRoleOptions()
   .then(options => rawRoles.value = options)
-  .catch(() => Message.error(t('角色列表加载失败')))
+  .catch(error => showRequestError(error, t('角色列表加载失败')))
 
 function roleTagColor(roleId?: number) {
   if (roleId === 1) return 'arcoblue'
@@ -51,7 +65,7 @@ function showModal(type: 'add' | 'edit', record: User = {}) {
   modalVisible.value = true
 }
 
-async function saveUser(data: User) {
+async function saveUser(data: UserForm) {
   const adding = modalType.value === 'add'
   const save = adding ? UserApi.addUser : UserApi.updateUser
   if (await submit(() => save(data), t('保存成功'))) {
@@ -122,7 +136,7 @@ function deleteUser({ id, name }: User) {
         </div>
       </template>
 
-      <SearchForm :role-options="filterOptions" @fetch-data="search" />
+      <SearchForm v-model="query" :role-options="filterOptions" @search="search(query)" @reset="resetQuery" />
 
       <a-table
         row-key="id"
@@ -130,10 +144,11 @@ function deleteUser({ id, name }: User) {
         :loading="loading"
         :columns="columns"
         :scroll="{ minWidth: 1000 }"
-        :pagination="pagination.total > pagination.pageSize ? { ...pagination, showTotal: true } : false"
+        :pagination="pagination.total > 10 ? { ...pagination, showTotal: true, showPageSize: true } : false"
         :data="records"
         :bordered="false"
         @page-change="loadPage"
+        @page-size-change="changePageSize"
       >
         <template #id="{ rowIndex }">
           <span class="pf-tabular text-[var(--pf-text-3)]">{{ formatRowIndex(rowIndex) }}</span>
@@ -144,7 +159,7 @@ function deleteUser({ id, name }: User) {
               <img :alt="record.username" :src="avatarUrl(record)">
             </a-avatar>
             <span class="font-mono text-13px text-[var(--pf-text-1)] truncate">{{ record.username }}</span>
-            <a-tag v-if="record.id === ADMIN_ID" size="small" color="arcoblue" class="shrink-0">
+            <a-tag v-if="record.builtIn" size="small" color="arcoblue" class="shrink-0">
               {{ t('内置') }}
             </a-tag>
           </div>

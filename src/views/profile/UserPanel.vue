@@ -2,28 +2,30 @@
 import { IconCamera, IconEye } from '@arco-design/web-vue/es/icon'
 
 import { t } from '~/i18n'
-import { roleLabel, userLabel } from '~/i18n/demo'
-import { menuKeys } from '~/server/demo'
+import { ProfileApi } from '~/server/api/profile'
 import { avatarUrl } from '~/utils/avatar'
+import { menuPaths } from '~/utils/permission'
 
 defineOptions({ name: 'UserPanel' })
 
+const { profile } = defineProps<{ profile?: { name: string; createTime?: string; updateTime?: string } }>()
+const emit = defineEmits<{ saved: [] }>()
 const authStore = useAuthStore()
 const avatar = computed(() => avatarUrl(authStore.user))
 const { submit } = useRecordEditor()
-const { readAvatar } = useAvatarReader((url) => {
-  submit(() => UserApi.updateProfile({ avatar: url }), t('上传成功'))
+const { readAvatar } = useAvatarReader(async (url) => {
+  if (await submit(() => ProfileApi.updateProfile({ avatar: url }), t('上传成功'))) emit('saved')
 })
 
 const imagePreviewVisible = ref(false)
-const menuCount = computed(() => menuKeys(authStore.menus).length)
+const menuCount = computed(() => menuPaths(authStore.menus).length)
 
 const metaRows = computed(() => [
-  { label: t('登录账号'), value: authStore.user?.username || '-', mono: true },
-  { label: t('所属角色'), value: roleLabel(authStore.user?.role?.name, authStore.user?.roleId) || t('未分配'), mono: false },
+  { label: t('登录账号'), value: authStore.user?.account || '-', mono: true },
+  { label: t('所属角色'), value: authStore.user?.subtitle || t('未分配'), mono: false },
   { label: t('授权页面'), value: String(menuCount.value), mono: false },
-  { label: t('创建时间'), value: formatDate(authStore.user?.createTime), mono: true },
-  { label: t('最近更新'), value: formatDate(authStore.user?.updateTime), mono: true },
+  { label: t('创建时间'), value: profile?.createTime ? formatDate(profile.createTime) : '-', mono: true },
+  { label: t('最近更新'), value: profile?.updateTime ? formatDate(profile.updateTime) : '-', mono: true },
 ])
 </script>
 
@@ -44,20 +46,20 @@ const metaRows = computed(() => [
             <template #trigger-icon>
               <IconCamera class="text-22px" />
             </template>
-            <img v-if="avatar" :alt="userLabel(authStore.user?.name, authStore.user?.id) || t('用户')" :src="avatar">
+            <img v-if="avatar" :alt="authStore.user?.displayName || t('用户')" :src="avatar">
           </a-avatar>
         </template>
       </a-upload>
 
       <h2 class="mt-3.5 text-17px font-semibold text-[var(--pf-text-1)] m-0">
-        {{ userLabel(authStore.user?.name, authStore.user?.id) || authStore.user?.username }}
+        {{ authStore.user?.displayName || authStore.user?.account }}
       </h2>
       <div class="mt-1 flex items-center gap-2">
-        <span class="text-12.5px font-mono text-[var(--pf-text-3)]">
-          @{{ authStore.user?.username }}
+        <span v-if="authStore.user?.account" class="text-12.5px font-mono text-[var(--pf-text-3)]">
+          @{{ authStore.user?.account }}
         </span>
         <a-tag size="small" color="arcoblue">
-          {{ roleLabel(authStore.user?.role?.name, authStore.user?.roleId) || t('成员') }}
+          {{ authStore.user?.subtitle || t('成员') }}
         </a-tag>
       </div>
 

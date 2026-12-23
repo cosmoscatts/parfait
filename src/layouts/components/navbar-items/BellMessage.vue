@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { labelOf, t } from '~/i18n'
+import { formatDate } from '~/shared/date'
 
 import type { BellData, BellDataType } from './types'
 

@@ -1,5 +1,3 @@
-import type { User } from '~/types'
-
 const AVATAR_COLORS = [
   ['#e0eaff', '#244bb3'],
   ['#d3f4ee', '#10685e'],
@@ -10,9 +8,9 @@ const AVATAR_COLORS = [
 ]
 
 // 仅在展示时生成，不把占位图写入用户资料。只取字母或数字，避免将原始输入拼进 SVG。
-export function avatarUrl(user?: Pick<User, 'avatar' | 'username'>) {
+export function avatarUrl(user?: { avatar?: string; username?: string; account?: string; displayName?: string }) {
   if (user?.avatar) return user.avatar
-  const name = user?.username?.trim() || ''
+  const name = (user?.account || user?.username || user?.displayName)?.trim() || ''
   const initial = name.match(/[\p{L}\p{N}]/u)?.[0].toUpperCase() || 'U'
   const suffix = name.match(/\d{1,2}$/)?.[0] ?? ''
   const label = /^\d+$/.test(name) ? suffix : initial + suffix

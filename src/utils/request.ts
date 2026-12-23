@@ -105,4 +105,14 @@ export function createHttpClient(options: HttpClientOptions = {}) {
   }
 }
 
+export function showRequestError(error: unknown, fallback: string, showUnauthorized = false) {
+  if (axios.isCancel(error)) return
+  if (axios.isAxiosError(error)) {
+    if (!showUnauthorized && error.response?.status === 401) return
+    Message.error(resolveErrorMessage(error))
+    return
+  }
+  Message.error(error instanceof Error ? error.message : fallback)
+}
+
 export const http = createHttpClient()

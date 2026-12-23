@@ -6,21 +6,8 @@ import type { RoleQuery } from '~/server/api/role'
 
 defineOptions({ name: 'RoleSearchForm' })
 
-const emit = defineEmits<{ 'fetch-data': [query: RoleQuery] }>()
-
-const getBaseFormModel = (): RoleQuery => ({
-  name: '',
-  createTime: [],
-  updateTime: [],
-})
-const formModel = ref(getBaseFormModel())
-const search = () => emit('fetch-data', formModel.value)
-function reset() {
-  formModel.value = getBaseFormModel()
-  search()
-}
-
-search()
+const formModel = defineModel<RoleQuery>({ required: true })
+const emit = defineEmits<{ search: []; reset: [] }>()
 </script>
 
 <template>
@@ -28,7 +15,7 @@ search()
     :model="formModel"
     layout="vertical"
     class="pf-search-form mb-4 pb-4 border-b border-b-solid border-[var(--pf-border-subtle)]"
-    @submit="search"
+    @submit="emit('search')"
   >
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3 items-end">
       <a-form-item field="name" :label="t('名称')" class="!mb-0">
@@ -36,7 +23,6 @@ search()
           v-model="formModel.name"
           :placeholder="t('请输入名称')"
           allow-clear
-          @press-enter="search"
         />
       </a-form-item>
 
@@ -57,13 +43,13 @@ search()
       </a-form-item>
 
       <div class="flex items-center gap-2 lg:justify-end">
-        <a-button type="primary" @click="search">
+        <a-button type="primary" html-type="submit">
           <template #icon>
             <IconSearch />
           </template>
           {{ t('搜索') }}
         </a-button>
-        <a-button @click="reset">
+        <a-button @click="emit('reset')">
           <template #icon>
             <IconRefresh />
           </template>

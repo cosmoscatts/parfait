@@ -1,8 +1,9 @@
 import dayjs from 'dayjs'
 
-import { APP_MENU } from '~/config'
 import { t } from '~/i18n'
 import type { Menu, PageData, Pagination, Result, Role, User } from '~/types'
+
+import { defaultMenus } from './menus'
 
 export const DEMO_KEY = 'PARFAIT_DEMO_V1'
 export const ADMIN_ID = 1
@@ -10,7 +11,7 @@ export const ADMIN_ROLE_ID = 1
 export const USER_MENU = 10201
 export const ROLE_MENU = 10202
 
-export type DemoRole = Required<Role>
+export type DemoRole = Required<Omit<Role, 'builtIn' | 'current' | 'editable'>>
 export interface Account extends Required<Pick<User, 'id' | 'username' | 'name' | 'roleId' | 'createTime' | 'updateTime'>> {
   avatar?: string
   credential?: { salt: string; hash: string }
@@ -31,7 +32,7 @@ export interface ListQuery extends Partial<Pagination> {
 }
 
 // 权限只授予可访问的页面。父节点由已授权的子节点推导，不能据此开放全部子菜单。
-export function menusFor(ids: number[], source = APP_MENU.defaultMenus): Menu[] {
+export function menusFor(ids: number[], source = defaultMenus): Menu[] {
   const menus: Menu[] = []
   for (const item of source) {
     if (item.children) {
@@ -52,7 +53,7 @@ function seed(): DemoData {
   const now = new Date().toISOString()
   const dates = { createTime: now, updateTime: now }
   const roles = [
-    { id: ADMIN_ROLE_ID, name: '系统管理员', description: '管理全部用户和角色', menuIdList: menuKeys(APP_MENU.defaultMenus), ...dates },
+    { id: ADMIN_ROLE_ID, name: '系统管理员', description: '管理全部用户和角色', menuIdList: menuKeys(defaultMenus), ...dates },
     { id: 2, name: '用户管理员', description: '维护用户信息', menuIdList: [101, USER_MENU], ...dates },
     { id: 3, name: '访客', description: '访问首页和个人资料', menuIdList: [101], ...dates },
   ]
@@ -76,10 +77,25 @@ export function readDemo(): DemoData {
     localStorage.setItem(DEMO_KEY, JSON.stringify(data))
     return data
   }
-  const data: DemoData = JSON.parse(raw)
+  const invalidData = () => new Error(t('演示数据格式异常，请先备份，再按 README 的“数据与重置”说明恢复。'))
+  let data: DemoData
+  try {
+    data = JSON.parse(raw)
+  } catch {
+    throw invalidData()
+  }
   if (!Array.isArray(data?.users) || !Array.isArray(data?.roles)
+    || data.users.some(user => !Number.isInteger(user?.id) || typeof user.username !== 'string')
     || !Number.isInteger(data.nextUserId) || !Number.isInteger(data.nextRoleId)) {
-    throw new Error(t('演示数据格式异常'))
+    throw invalidData()
+  }
+  // 旧角色只认仍存在的叶子菜单，按当前菜单顺序回显，不写回浏览器。
+  const available = menuKeys(defaultMenus)
+  for (const role of data.roles) {
+    if (!Number.isInteger(role?.id) || !Array.isArray(role.menuIdList)) throw invalidData()
+    role.menuIdList = role.id === ADMIN_ROLE_ID
+      ? [...available]
+      : available.filter(id => role.menuIdList.includes(id))
   }
   return data
 }
@@ -92,9 +108,20 @@ export function failure(message: string): Result<null> {
   return { code: 1, message, data: null }
 }
 
-export function saveDemo(data: DemoData) {
+// 同一文档写入不会触发 storage 事件，主动通知会话和工作台。
+const changed = new EventTarget()
+
+export function watchChanges(listener: (reset: boolean) => void) {
+  useEventListener(changed, 'change', () => listener(false))
+  useEventListener(window, 'storage', (event) => {
+    if (event.key === DEMO_KEY || event.key === null) listener(event.newValue === null)
+  })
+}
+
+export function saveDemo(data: DemoData, notify = true) {
   try {
     localStorage.setItem(DEMO_KEY, JSON.stringify(data))
+    if (notify) changed.dispatchEvent(new Event('change'))
     return success(null)
   } catch {
     return failure(t('保存失败，请检查浏览器存储权限和剩余空间'))
@@ -103,13 +130,19 @@ export function saveDemo(data: DemoData) {
 
 export function publicUser(account: Account, roles: DemoRole[]): User {
   const { id, username, name, roleId, avatar, createTime, updateTime } = account
-  return { id, username, name, roleId, avatar, createTime, updateTime, role: roles.find(item => item.id === roleId) }
+  return { id, username, name, roleId, avatar, createTime, updateTime, builtIn: id === ADMIN_ID, role: roles.find(item => item.id === roleId) }
 }
 
 export function currentAccount(data: DemoData) {
-  const auth = useAuthStore()
-  if (!auth.hasLogin) return
-  return data.users.find(item => item.id === auth.user?.id && item.version === auth.version)
+  const raw = sessionStorage.getItem('authStore')
+  if (!raw) return
+  try {
+    const session = JSON.parse(raw)
+    if (!session?.hasLogin) return
+    return data.users.find(item => item.id === session.user?.id && item.version === session.version)
+  } catch {
+    return undefined
+  }
 }
 
 export function hasAccess(data: DemoData, menuId: number) {

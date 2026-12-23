@@ -37,7 +37,6 @@ export default defineConfig({
       dts: 'src/auto-imports.d.ts',
       dtsMode: 'overwrite',
       dirs: [
-        'src/server/api',
         'src/composables',
         'src/shared',
         'src/stores',

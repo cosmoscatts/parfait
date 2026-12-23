@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { t } from '~/i18n'
-import { roleLabel, userLabel } from '~/i18n/demo'
+import { isMobile } from '~/shared/display'
 import { avatarUrl } from '~/utils/avatar'
 
 defineOptions({ name: 'NavbarAvatar' })
@@ -9,8 +9,8 @@ const router = useRouter()
 const authStore = useAuthStore()
 const touch = useMediaQuery('(hover: none)')
 const avatar = computed(() => avatarUrl(authStore.user))
-const displayName = computed(() => userLabel(authStore.user?.name, authStore.user?.id) || authStore.user?.username || t('用户'))
-const roleName = computed(() => roleLabel(authStore.user?.role?.name, authStore.user?.roleId) || '')
+const displayName = computed(() => authStore.user?.displayName || t('用户'))
+const roleName = computed(() => authStore.user?.subtitle || '')
 
 function logout() {
   ANotification.success({
@@ -56,8 +56,8 @@ function onSelect<T extends string | number | Record<string, unknown> | undefine
         <div class="text-13px font-medium text-[var(--pf-text-1)] truncate">
           {{ displayName }}
         </div>
-        <div class="text-12px font-mono text-[var(--pf-text-3)] truncate">
-          @{{ authStore.user?.username }}
+        <div v-if="authStore.user?.account" class="text-12px font-mono text-[var(--pf-text-3)] truncate">
+          @{{ authStore.user?.account }}
         </div>
       </div>
       <a-doption value="0">

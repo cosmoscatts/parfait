@@ -7,14 +7,9 @@
 export {}
 declare global {
   const ANotification: typeof import('./shared/arco').ANotification
-  const AuthApi: typeof import('./server/api/auth').AuthApi
-  const DEMO_PASSWORD: typeof import('./server/api/auth').DEMO_PASSWORD
   const EffectScope: typeof import('vue').EffectScope
-  const MenuApi: typeof import('./server/api/menu').MenuApi
   const Message: typeof import('./shared/arco').Message
   const Modal: typeof import('./shared/arco').Modal
-  const RoleApi: typeof import('./server/api/role').RoleApi
-  const UserApi: typeof import('./server/api/user').UserApi
   const acceptHMRUpdate: typeof import('pinia').acceptHMRUpdate
   const asyncComputed: typeof import('@vueuse/core').asyncComputed
   const autoResetRef: typeof import('@vueuse/core').autoResetRef
@@ -67,7 +62,6 @@ declare global {
   const isRef: typeof import('vue').isRef
   const isShallow: typeof import('vue').isShallow
   const labelHidden: typeof import('./shared/display').labelHidden
-  const makeCredential: typeof import('./server/api/auth').makeCredential
   const makeDestructurable: typeof import('@vueuse/core').makeDestructurable
   const mapActions: typeof import('pinia').mapActions
   const mapGetters: typeof import('pinia').mapGetters
@@ -141,6 +135,7 @@ declare global {
   const unref: typeof import('vue').unref
   const unrefElement: typeof import('@vueuse/core').unrefElement
   const until: typeof import('@vueuse/core').until
+  const useActionPermission: typeof import('./composables/useActionPermission').useActionPermission
   const useActiveElement: typeof import('@vueuse/core').useActiveElement
   const useAnimate: typeof import('@vueuse/core').useAnimate
   const useArrayDifference: typeof import('@vueuse/core').useArrayDifference
@@ -341,15 +336,6 @@ declare global {
   // @ts-ignore
   export type { Component, Slot, Slots, ComponentPublicInstance, ComputedRef, DirectiveBinding, ExtractDefaultPropTypes, ExtractPropTypes, ExtractPublicPropTypes, InjectionKey, PropType, Ref, ShallowRef, MaybeRef, MaybeRefOrGetter, VNode, WritableComputedRef } from 'vue'
   import('vue')
-  // @ts-ignore
-  export type { DemoLoginOption } from './server/api/auth'
-  import('./server/api/auth')
-  // @ts-ignore
-  export type { RoleQuery } from './server/api/role'
-  import('./server/api/role')
-  // @ts-ignore
-  export type { UserQuery } from './server/api/user'
-  import('./server/api/user')
 }
 
 // for vue template auto import
@@ -358,14 +344,9 @@ declare module 'vue' {
   interface GlobalComponents {}
   interface ComponentCustomProperties {
     readonly ANotification: UnwrapRef<typeof import('./shared/arco')['ANotification']>
-    readonly AuthApi: UnwrapRef<typeof import('./server/api/auth')['AuthApi']>
-    readonly DEMO_PASSWORD: UnwrapRef<typeof import('./server/api/auth')['DEMO_PASSWORD']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
-    readonly MenuApi: UnwrapRef<typeof import('./server/api/menu')['MenuApi']>
     readonly Message: UnwrapRef<typeof import('./shared/arco')['Message']>
     readonly Modal: UnwrapRef<typeof import('./shared/arco')['Modal']>
-    readonly RoleApi: UnwrapRef<typeof import('./server/api/role')['RoleApi']>
-    readonly UserApi: UnwrapRef<typeof import('./server/api/user')['UserApi']>
     readonly acceptHMRUpdate: UnwrapRef<typeof import('pinia')['acceptHMRUpdate']>
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
@@ -418,7 +399,6 @@ declare module 'vue' {
     readonly isRef: UnwrapRef<typeof import('vue')['isRef']>
     readonly isShallow: UnwrapRef<typeof import('vue')['isShallow']>
     readonly labelHidden: UnwrapRef<typeof import('./shared/display')['labelHidden']>
-    readonly makeCredential: UnwrapRef<typeof import('./server/api/auth')['makeCredential']>
     readonly makeDestructurable: UnwrapRef<typeof import('@vueuse/core')['makeDestructurable']>
     readonly mapActions: UnwrapRef<typeof import('pinia')['mapActions']>
     readonly mapGetters: UnwrapRef<typeof import('pinia')['mapGetters']>
@@ -492,6 +472,7 @@ declare module 'vue' {
     readonly unref: UnwrapRef<typeof import('vue')['unref']>
     readonly unrefElement: UnwrapRef<typeof import('@vueuse/core')['unrefElement']>
     readonly until: UnwrapRef<typeof import('@vueuse/core')['until']>
+    readonly useActionPermission: UnwrapRef<typeof import('./composables/useActionPermission')['useActionPermission']>
     readonly useActiveElement: UnwrapRef<typeof import('@vueuse/core')['useActiveElement']>
     readonly useAnimate: UnwrapRef<typeof import('@vueuse/core')['useAnimate']>
     readonly useArrayDifference: UnwrapRef<typeof import('@vueuse/core')['useArrayDifference']>

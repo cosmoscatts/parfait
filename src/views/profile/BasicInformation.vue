@@ -1,28 +1,32 @@
 <script setup lang="ts">
 import { t } from '~/i18n'
+import { ProfileApi } from '~/server/api/profile'
 
 defineOptions({ name: 'BasicInformation' })
 
 const {
+  name,
   tabIdx = 1,
 } = defineProps<{
+  name: string
   tabIdx?: number
 }>()
 
+const emit = defineEmits<{ saved: [] }>()
 const formRef = useTemplateRef('formRef')
 const authStore = useAuthStore()
 const { saving, submit } = useRecordEditor()
-const formModel = reactive({ name: authStore.user?.name ?? '' })
+const formModel = reactive({ name })
 
 function resetFormModel() {
-  formModel.name = authStore.user?.name ?? ''
+  formModel.name = name
   formRef.value?.clearValidate()
 }
-watch(() => tabIdx, resetFormModel)
+watch([() => tabIdx, () => name], resetFormModel)
 
 async function handleSubmit() {
   if (!formRef.value || await formRef.value.validate()) return
-  if (await submit(() => UserApi.updateProfile({ name: formModel.name }), t('信息更新成功'))) resetFormModel()
+  if (await submit(() => ProfileApi.updateProfile({ name: formModel.name }), t('信息更新成功'))) emit('saved')
 }
 </script>
 
@@ -39,7 +43,7 @@ async function handleSubmit() {
 
     <a-form ref="formRef" :model="formModel" layout="vertical" size="large">
       <a-form-item :label="t('登录账号')">
-        <a-input :model-value="authStore.user?.username ?? ''" disabled />
+        <a-input :model-value="authStore.user?.account ?? ''" disabled />
       </a-form-item>
 
       <a-form-item

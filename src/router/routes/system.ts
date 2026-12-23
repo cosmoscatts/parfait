@@ -2,10 +2,11 @@ import { BASE_LAYOUT } from '~/router/constants'
 
 export default {
   path: '/system',
-  redirect: '/system/user',
   component: BASE_LAYOUT,
   meta: {
     title: '系统管理',
+    menuGroup: true,
+    requiresAuth: true,
   },
   children: [
     {

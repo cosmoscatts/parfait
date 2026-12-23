@@ -1,48 +1,61 @@
-import type { RouteLocationNormalized } from 'vue-router'
+import type { RouteLocationNormalized, Router } from 'vue-router'
 
-import { APP_MENU } from '~/config'
-import { labelOf, t } from '~/i18n'
 import { WHITE_LIST } from '~/router/constants'
 import type { Menu } from '~/types'
 
-function menuPaths(menus: Menu[]): string[] {
+declare module 'vue-router' {
+  interface RouteMeta {
+    requiresAuth?: boolean
+    activeMenu?: string
+    accessMenu?: string
+    action?: string
+    menuGroup?: boolean
+  }
+}
+
+export function menuPaths(menus: Menu[]): string[] {
   return menus.flatMap(menu => menu.children ? menuPaths(menu.children) : menu.path ? [menu.path] : [])
+}
+
+// 后端决定授权、层级和排序，前端只剔除本版本无法打开的页面。
+export function availableMenus(menus: Menu[], router: Router, actions: string[] = []): Menu[] {
+  const result: Menu[] = []
+  for (const menu of menus) {
+    if (menu.children) {
+      const children = availableMenus(menu.children, router, actions)
+      if (children.length) result.push({ ...menu, children })
+      continue
+    }
+    if (!menu.path?.startsWith('/') || menu.path.startsWith('//')) continue
+    const route = router.resolve(menu.path)
+    if (!route.name || WHITE_LIST.includes(String(route.name)) || route.matched.at(-1)?.meta.menuGroup || route.meta.requiresAuth !== true) {
+      if (import.meta.env.DEV) console.warn('忽略未注册的业务菜单', menu.path)
+      continue
+    }
+    if (route.meta.action && !actions.includes(route.meta.action)) continue
+    result.push({ ...menu, path: route.path })
+  }
+  return result
 }
 
 export function findFirstRouteInPermission(restoreLastTab = true): string {
   const { settings } = useUiStore()
-  const paths = menuPaths(useAuthStore().menus)
   const last = useTabStore().tabs.at(-1)
-  if (restoreLastTab && settings.showTabs && settings.cacheTabs && last && paths.includes(last.path)) return last.path
-  return paths[0] ?? '/403'
+  // 恢复会话时已重新解析并剔除失权的页签。
+  if (restoreLastTab && settings.showTabs && settings.cacheTabs && last) return last.path
+  return menuPaths(useAuthStore().menus)[0] ?? '/403'
 }
 
-// 白名单只免除菜单匹配，登录要求由路由守卫先行检查。
-export function checkRoutePermission(
-  menus: Menu[],
-  { path, name }: Pick<RouteLocationNormalized, 'path' | 'name'>,
-): boolean {
+interface RouteTarget {
+  path: string
+  name: RouteLocationNormalized['name'] | null
+  meta?: RouteLocationNormalized['meta']
+}
+
+// 详情页显式声明授权归属，高亮菜单本身不授予访问权限。
+export function checkRoutePermission(menus: Menu[], { path, name, meta }: RouteTarget, actions: string[] = []): boolean {
   if (!menus.length || !path || name === '') return false
   if (typeof name === 'string' && WHITE_LIST.includes(name)) return true
-  return menuPaths(menus).includes(path)
-}
-
-interface PageAccess {
-  title: string
-  path: string
-  allowed: boolean
-}
-
-// 登录预览和工作台共用同一份页面清单。个人资料随登录开放，不参与菜单授权。
-export function pageAccess(menuIds: number[]): PageAccess[] {
-  function collect(menus: Menu[]): PageAccess[] {
-    return menus.flatMap((item) => {
-      if (item.children) return collect(item.children)
-      if (!item.path) return []
-      return [{ title: labelOf(item.title), path: item.path, allowed: menuIds.includes(item.id) }]
-    })
-  }
-  const pages = collect(APP_MENU.defaultMenus)
-  pages.push({ title: t('个人资料与安全'), path: '/profile', allowed: pages.some(page => page.allowed) })
-  return pages
+  if (meta?.action && !actions.includes(meta.action)) return false
+  return menuPaths(menus).includes(meta?.accessMenu ?? path)
 }

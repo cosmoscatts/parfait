@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { APP_META, APP_LAYOUT_PARAMS as PARAMS } from '~/config'
 import { t } from '~/i18n'
+import { preview } from '~/server/api/preview'
 
 import { Avatar, Bell, FullScreen } from '.'
 
@@ -40,6 +41,7 @@ watch(() => route.path, () => {
         <Avatar />
         <div class="flex items-center gap-1">
           <a
+            v-if="APP_META.github"
             class="icon-btn w-30px h-30px"
             :href="APP_META.github"
             target="_blank"
@@ -49,7 +51,7 @@ watch(() => route.path, () => {
           >
             <span class="i-ri-github-line text-17px" />
           </a>
-          <Bell />
+          <Bell v-if="preview" />
           <FullScreen />
           <LanguageToggle />
           <DarkToggle />

@@ -5,4 +5,7 @@ export interface Role {
   createTime?: string
   updateTime?: string
   menuIdList?: number[]
+  builtIn?: boolean
+  current?: boolean
+  editable?: boolean
 }

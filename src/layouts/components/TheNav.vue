@@ -3,6 +3,8 @@ import { IconSearch } from '@arco-design/web-vue/es/icon'
 
 import { APP_META, APP_LAYOUT_PARAMS as PARAMS } from '~/config'
 import { t } from '~/i18n'
+import { preview } from '~/server/api/preview'
+import { isMobile, isPC } from '~/shared/display'
 
 import {
   Avatar,
@@ -45,7 +47,7 @@ const logoWidth = computed(() => (isPC.value && !isVertical.value)
         </kbd>
       </button>
 
-      <a-tooltip :content="t('GitHub 仓库')" position="bottom">
+      <a-tooltip v-if="APP_META.github" :content="t('GitHub 仓库')" position="bottom">
         <a
           class="icon-btn w-32px h-32px"
           :href="APP_META.github"
@@ -57,7 +59,7 @@ const logoWidth = computed(() => (isPC.value && !isVertical.value)
           <span class="i-ri-github-line text-18px" />
         </a>
       </a-tooltip>
-      <Bell />
+      <Bell v-if="preview" />
       <FullScreen />
       <LanguageToggle />
       <DarkToggle />

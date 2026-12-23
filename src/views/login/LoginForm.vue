@@ -4,9 +4,9 @@ import { IconArrowRight, IconLock, IconUser } from '@arco-design/web-vue/es/icon
 
 import { APP_META } from '~/config'
 import { t } from '~/i18n'
-import { roleLabel, userLabel } from '~/i18n/demo'
-import { DEMO_PASSWORD, type DemoLoginOption } from '~/server/api/auth'
-import { findFirstRouteInPermission } from '~/utils'
+import { type DemoLoginOption, preview } from '~/server/api/preview'
+import { findFirstRouteInPermission } from '~/utils/permission'
+import { showRequestError } from '~/utils/request'
 
 defineOptions({ name: 'LoginForm' })
 
@@ -21,14 +21,14 @@ const formRef = useTemplateRef('formRef')
 const currentDemo = computed(() => accounts.find(item => item.username === username.value.trim()))
 const formModel = reactive({
   username,
-  password: import.meta.env.DEV && currentDemo.value?.useDefaultPassword ? DEMO_PASSWORD : '',
+  password: import.meta.env.DEV && currentDemo.value?.useDefaultPassword ? preview?.password ?? '' : '',
 })
 
 const validateTrigger = ref<('change' | 'input' | 'focus' | 'blur')[]>(['change', 'input'])
 
 function selectDemoAccount(account: DemoLoginOption) {
   username.value = account.username
-  formModel.password = account.useDefaultPassword ? DEMO_PASSWORD : ''
+  formModel.password = account.useDefaultPassword ? preview?.password ?? '' : ''
   formRef.value?.clearValidate()
 }
 
@@ -44,10 +44,10 @@ async function submit({ errors }: { errors?: Record<string, ValidatedError> }) {
     await router.replace(findFirstRouteInPermission())
     ANotification.success({
       title: t('登录成功'),
-      content: t('你好，{name}。欢迎回来！', { name: userLabel(authStore.user?.name, authStore.user?.id) ?? '' }),
+      content: t('你好，{name}。欢迎回来！', { name: authStore.user?.displayName ?? '' }),
     })
-  } catch {
-    Message.error(t('登录失败，请检查浏览器存储和安全上下文'))
+  } catch (error) {
+    showRequestError(error, t('登录失败'), true)
   } finally {
     endLoading()
   }
@@ -61,7 +61,7 @@ async function submit({ errors }: { errors?: Record<string, ValidatedError> }) {
         {{ t('欢迎回到 {name}', { name: APP_META.name }) }}
       </h2>
       <p class="mt-1.5 text-13.5px text-[var(--pf-text-3)] m-0">
-        {{ t('输入账号和密码，或选择下方的演示账号。') }}
+        {{ accounts.length ? t('输入账号和密码，或选择下方的演示账号。') : t('输入账号和密码。') }}
       </p>
     </div>
 
@@ -81,7 +81,6 @@ async function submit({ errors }: { errors?: Record<string, ValidatedError> }) {
         class="!mb-4"
         :rules="[
           { required: true, message: t('请输入账号') },
-          { minLength: 5, message: t('账号至少 5 位') },
         ]"
         :validate-trigger="validateTrigger"
       >
@@ -105,7 +104,6 @@ async function submit({ errors }: { errors?: Record<string, ValidatedError> }) {
         class="!mb-5"
         :rules="[
           { required: true, message: t('请输入密码') },
-          { minLength: 6, message: t('密码至少 6 位') },
         ]"
         :validate-trigger="validateTrigger"
       >
@@ -138,11 +136,11 @@ async function submit({ errors }: { errors?: Record<string, ValidatedError> }) {
       </a-form-item>
     </a-form>
 
-    <div v-if="accounts.length" class="mt-6 pt-5 border-t border-t-solid border-[var(--pf-border-subtle)]">
+    <div v-if="preview && accounts.length" class="mt-6 pt-5 border-t border-t-solid border-[var(--pf-border-subtle)]">
       <div class="flex items-center justify-between mb-2.5">
         <span class="text-12px font-medium text-[var(--pf-text-2)]">{{ t('演示账号') }}</span>
         <span class="text-11.5px font-mono text-[var(--pf-text-3)]">
-          {{ currentDemo && !currentDemo.useDefaultPassword ? t('请输入修改后的密码') : t('初始密码 {password}', { password: DEMO_PASSWORD }) }}
+          {{ currentDemo && !currentDemo.useDefaultPassword ? t('请输入修改后的密码') : t('初始密码 {password}', { password: preview.password }) }}
         </span>
       </div>
       <div class="grid grid-flow-col auto-cols-fr gap-2">
@@ -158,10 +156,10 @@ async function submit({ errors }: { errors?: Record<string, ValidatedError> }) {
         >
           <span
             class="max-w-full truncate text-12.5px font-medium leading-tight"
-            :title="roleLabel(item.role, item.roleId)"
+            :title="preview.roleLabel(item.role, item.roleId)"
             :class="currentDemo === item ? 'text-primary' : 'text-[var(--pf-text-1)]'"
           >
-            {{ roleLabel(item.role, item.roleId) }}
+            {{ preview.roleLabel(item.role, item.roleId) }}
           </span>
           <span class="text-11px font-mono text-[var(--pf-text-3)] mt-1">
             {{ item.username }}

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { t } from '~/i18n'
+import { isDark, toggleDark } from '~/shared/display'
 
 defineOptions({ name: 'DarkToggle' })
 </script>

@@ -3,10 +3,11 @@ import type { TreeNodeData } from '@arco-design/web-vue'
 import { IconFolder, IconLineHeight, IconPlus, IconRefresh, IconSubscribe } from '@arco-design/web-vue/es/icon'
 
 import { labelOf, t } from '~/i18n'
-import { roleLabel } from '~/i18n/demo'
-import type { RoleQuery } from '~/server/api/role'
-import { ADMIN_ROLE_ID } from '~/server/demo'
+import { MenuApi } from '~/server/api/menu'
+import { RoleApi, roleLabel, type RoleQuery } from '~/server/api/role'
+import { formatDate } from '~/shared/date'
 import type { Menu, Role } from '~/types'
+import { showRequestError } from '~/utils/request'
 
 import { columns as baseColumns } from './columns'
 
@@ -17,8 +18,19 @@ defineOptions({ name: 'RolePage' })
 
 type TableDensity = 'mini' | 'small' | 'medium' | 'large'
 
-const authStore = useAuthStore()
-const { records, pagination, loading, search, loadPage, formatRowIndex } = usePagedList<Role, RoleQuery>(RoleApi.fetchRoleList)
+const { records, pagination, loading, search, loadPage, changePageSize, formatRowIndex } = usePagedList<Role, RoleQuery>(RoleApi.fetchRoleList)
+const getBaseFormModel = (): RoleQuery => ({
+  name: '',
+  createTime: [],
+  updateTime: [],
+})
+const query = ref(getBaseFormModel())
+function resetQuery() {
+  query.value = getBaseFormModel()
+  search(query.value)
+}
+search(query.value)
+
 const { saving, modalVisible, submit } = useRecordEditor()
 const modalType = ref<'add' | 'edit'>('add')
 const selectedRole = ref<Role>({})
@@ -42,12 +54,26 @@ function toTreeNode(menu: Menu): TreeNodeData {
   }
 }
 
-MenuApi.fetchMenuList().then(({ data }) => menus.value = data)
+const loadingMenus = ref(false)
 
-function showModal(type: 'add' | 'edit', record: Role = {}) {
-  modalType.value = type
-  selectedRole.value = record
-  modalVisible.value = true
+async function showModal(type: 'add' | 'edit', record: Role = {}) {
+  if (loadingMenus.value) return
+  loadingMenus.value = true
+  try {
+    const result = await MenuApi.fetchMenuList()
+    if (!result.data) {
+      Message.error(result.message || t('查询失败'))
+      return
+    }
+    menus.value = result.data
+    modalType.value = type
+    selectedRole.value = record
+    modalVisible.value = true
+  } catch (error) {
+    showRequestError(error, t('查询失败'))
+  } finally {
+    loadingMenus.value = false
+  }
 }
 
 async function saveRole(data: Role) {
@@ -121,7 +147,7 @@ function deleteRole({ id, name }: Role) {
         </div>
       </template>
 
-      <SearchForm @fetch-data="search" />
+      <SearchForm v-model="query" @search="search(query)" @reset="resetQuery" />
 
       <a-table
         row-key="id"
@@ -131,8 +157,9 @@ function deleteRole({ id, name }: Role) {
         :scroll="{ minWidth: 1000 }"
         :data="records"
         :bordered="false"
-        :pagination="pagination.total > pagination.pageSize ? { ...pagination, showTotal: true } : false"
+        :pagination="pagination.total > 10 ? { ...pagination, showTotal: true, showPageSize: true } : false"
         @page-change="loadPage"
+        @page-size-change="changePageSize"
       >
         <template #id="{ rowIndex }">
           <span class="pf-tabular text-[var(--pf-text-3)]">{{ formatRowIndex(rowIndex) }}</span>
@@ -140,10 +167,10 @@ function deleteRole({ id, name }: Role) {
         <template #name="{ record }">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="font-medium text-[var(--pf-text-1)] truncate">{{ roleLabel(record.name, record.id) || t('无') }}</span>
-            <a-tag v-if="record.id === ADMIN_ROLE_ID" size="small" color="arcoblue" class="shrink-0">
+            <a-tag v-if="record.builtIn" size="small" color="arcoblue" class="shrink-0">
               {{ t('内置') }}
             </a-tag>
-            <a-tag v-else-if="record.id === authStore.user?.roleId" size="small" color="green" class="shrink-0">
+            <a-tag v-else-if="record.current" size="small" color="green" class="shrink-0">
               {{ t('当前') }}
             </a-tag>
           </div>
@@ -168,13 +195,20 @@ function deleteRole({ id, name }: Role) {
         </template>
         <template #action="{ record }">
           <div class="inline-flex items-center justify-end gap-1 whitespace-nowrap">
-            <a-button type="text" size="mini" class="!px-1" @click="showModal('edit', record)">
+            <a-button
+              type="text"
+              size="mini"
+              :disabled="record.editable === false"
+              class="!px-1"
+              @click="showModal('edit', record)"
+            >
               {{ t('编辑') }}
             </a-button>
             <span class="w-1px h-12px bg-[var(--pf-border)]" />
             <a-button
               type="text"
               status="danger"
+              :disabled="record.builtIn || record.current || record.editable === false"
               size="mini"
               class="!px-1"
               @click="deleteRole(record)"

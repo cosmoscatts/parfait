@@ -10,6 +10,7 @@ export default [
         name: 'ErrorPage',
         component: () => import('~/views/exception/500/index.vue'),
         meta: {
+          requiresAuth: false,
           title: '500',
         },
       },
@@ -24,6 +25,7 @@ export default [
         name: 'NoPermission',
         component: () => import('~/views/exception/403/index.vue'),
         meta: {
+          requiresAuth: false,
           title: '403',
         },
       },

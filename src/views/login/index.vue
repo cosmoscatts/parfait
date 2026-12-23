@@ -3,34 +3,32 @@ import { IconCheckCircle, IconLock } from '@arco-design/web-vue/es/icon'
 
 import { APP_META, defaultThemeColors } from '~/config'
 import { t } from '~/i18n'
-import { roleLabel } from '~/i18n/demo'
-import { AuthApi, type DemoLoginOption } from '~/server/api/auth'
-import { DEMO_KEY } from '~/server/demo'
-import { pageAccess } from '~/utils/permission'
+import { type DemoLoginOption, preview } from '~/server/api/preview'
 
 import LoginForm from './LoginForm.vue'
 
 defineOptions({ name: 'LoginPage' })
 
-const username = ref(import.meta.env.DEV ? 'admin' : '')
+const username = ref(preview && import.meta.env.DEV ? 'admin' : '')
 const accounts = shallowRef<DemoLoginOption[]>([])
 function refreshAccounts() {
   try {
-    accounts.value = AuthApi.demoLogins()
-  } catch {
+    accounts.value = preview?.demoLogins() ?? []
+  } catch (error) {
     accounts.value = []
+    Message.error(error instanceof Error && !(error instanceof DOMException)
+      ? error.message
+      : t('无法读取本地演示数据，请检查浏览器存储权限。'))
   }
 }
 refreshAccounts()
-useEventListener(window, 'storage', (event) => {
-  if (event.key === DEMO_KEY || event.key === null) refreshAccounts()
-})
+preview?.watchChanges(refreshAccounts)
 
 const selected = computed(() => {
   const name = username.value.trim()
   return name ? accounts.value.find(item => item.username === name) : accounts.value[0]
 })
-const previewModules = computed(() => pageAccess(selected.value?.menuIds ?? []))
+const previewModules = computed(() => preview?.pageAccess(selected.value?.menuIds ?? []) ?? [])
 const allowedCount = computed(() => previewModules.value.filter(item => item.allowed).length)
 </script>
 
@@ -44,25 +42,25 @@ const allowedCount = computed(() => previewModules.value.filter(item => item.all
             {{ APP_META.name }}
           </span>
         </div>
-        <span class="text-11.5px font-mono px-2.5 py-1 rounded-full border border-solid border-white/12 bg-white/5 text-white/65">
+        <span v-if="preview" class="text-11.5px font-mono px-2.5 py-1 rounded-full border border-solid border-white/12 bg-white/5 text-white/65">
           Vue 3.5 · Vite 7 · TS 5.9
         </span>
       </div>
 
       <div class="relative z-1 max-w-476px my-auto py-5">
-        <div class="inline-flex items-center gap-2 text-12px font-mono text-white/60 mb-3">
+        <div v-if="preview" class="inline-flex items-center gap-2 text-12px font-mono text-white/60 mb-3">
           <span class="w-6px h-6px rounded-full bg-primary" />
           <span>OPEN SOURCE ADMIN TEMPLATE</span>
         </div>
 
         <h1 class="text-28px xl:text-32px font-semibold tracking-tight text-white leading-tight m-0">
-          {{ t('轻量的 Vue 3 管理后台模板') }}
+          {{ preview ? t('轻量的 Vue 3 管理后台模板') : APP_META.name }}
         </h1>
         <p class="mt-2.5 text-13.5px text-white/62 leading-relaxed m-0">
-          {{ t('选择右侧的演示账号，预览不同角色可以访问的页面。以管理员身份登录后，你可以编辑用户、分配角色和调整权限。') }}
+          {{ preview ? t('选择右侧的演示账号，预览不同角色可以访问的页面。以管理员身份登录后，你可以编辑用户、分配角色和调整权限。') : APP_META.description }}
         </p>
 
-        <div class="mt-6 rounded-12px border border-solid border-white/10 bg-[#151922]/90 overflow-hidden shadow-2xl">
+        <div v-if="preview" class="mt-6 rounded-12px border border-solid border-white/10 bg-[#151922]/90 overflow-hidden shadow-2xl">
           <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-b-solid border-white/8 bg-white/[0.02]">
             <div class="flex items-center gap-1.5">
               <span class="w-7px h-7px rounded-full bg-white/18" />
@@ -81,7 +79,7 @@ const allowedCount = computed(() => previewModules.value.filter(item => item.all
             <div class="flex items-center justify-between pb-3 mb-3 border-b border-b-solid border-white/8">
               <div class="min-w-0 mr-3">
                 <div class="text-13px font-medium text-white truncate">
-                  {{ roleLabel(selected?.role, selected?.roleId) || t('账号权限') }}
+                  {{ preview.roleLabel(selected?.role, selected?.roleId) || t('账号权限') }}
                 </div>
                 <div class="text-11.5px text-white/65 mt-0.5">
                   {{ selected ? t('当前角色的页面访问权限') : t('仅提供演示账号的权限预览') }}
@@ -141,13 +139,14 @@ const allowedCount = computed(() => previewModules.value.filter(item => item.all
       <div class="relative z-1 flex items-center justify-between text-12px text-white/65">
         <span>{{ APP_META.copyRight }}</span>
         <a
+          v-if="APP_META.github"
           :href="APP_META.github"
           target="_blank"
           rel="noopener noreferrer"
           class="inline-flex items-center gap-1.5 text-white/55 no-underline hover:text-white transition-colors"
         >
           <span class="i-ri-github-line text-15px" />
-          <span>cosmoscatts/parfait</span>
+          <span>{{ APP_META.github.replace('https://github.com/', '') }}</span>
         </a>
       </div>
     </section>
@@ -157,7 +156,7 @@ const allowedCount = computed(() => previewModules.value.filter(item => item.all
         <div class="lg:hidden">
           <BrandLogo :size="26" />
         </div>
-        <div class="hidden lg:inline-flex items-center gap-1.5 text-12px text-[var(--pf-text-3)]">
+        <div v-if="preview" class="hidden lg:inline-flex items-center gap-1.5 text-12px text-[var(--pf-text-3)]">
           <span class="w-6px h-6px rounded-full bg-success" />
           <span>{{ t('本地演示') }}</span>
         </div>
@@ -173,8 +172,14 @@ const allowedCount = computed(() => previewModules.value.filter(item => item.all
 
       <div class="flex items-center justify-between text-12px text-[var(--pf-text-4)] shrink-0">
         <span class="lg:hidden">{{ APP_META.copyRight }}</span>
-        <span class="hidden lg:inline">{{ t('演示数据仅保存在当前浏览器') }}</span>
-        <a :href="APP_META.github" target="_blank" rel="noopener noreferrer" class="lg:hidden text-[var(--pf-text-3)] no-underline hover:text-primary">GitHub ↗</a>
+        <span v-if="preview" class="hidden lg:inline">{{ t('演示数据仅保存在当前浏览器') }}</span>
+        <a
+          v-if="APP_META.github"
+          :href="APP_META.github"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="lg:hidden text-[var(--pf-text-3)] no-underline hover:text-primary"
+        >GitHub ↗</a>
       </div>
     </section>
   </div>

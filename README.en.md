@@ -4,6 +4,8 @@
 
 Parfait is a lightweight Vue 3 and TypeScript admin template. Three demo accounts let you trace how a role affects navigation, search results, direct links and active sessions. The demo runs entirely in the browser.
 
+Guides in Chinese · [First business page](docs/first-page.md) · [Connect a backend](docs/backend.md) · [Coding agent guide](AGENTS.md)
+
 ![Parfait dashboard showing users by role, page access and recent changes](docs/images/dashboard-en.png)
 
 The [Netlify demo](https://parfait.netlify.app/) may run a different version. Run this branch locally to reproduce the screenshots and the walkthrough below.
@@ -48,12 +50,12 @@ Choose a demo account on the sign-in page to fill in its credentials. All three 
 
 ## Where to start
 
-| To change                                                        | Open                                                                                                                        |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Menus, routes and access checks                                  | [Menu configuration](src/config/menu.ts), [routes](src/router/routes), [route guard](src/router/guards/permission-guard.ts) |
-| Users, roles, avatars and passwords                              | [Pages](src/views), [demo API](src/server/api), [local data](src/server/demo.ts)                                            |
-| Sidebar and top navigation, tabs, 14 accent colors and dark mode | [Layouts](src/layouts), [settings](src/config/settings.ts)                                                                  |
-| Chinese and English text, including sample display names         | [Translations](src/i18n), [language switch](src/components/LanguageToggle.vue)                                              |
+| To change                                                        | Open                                                                                                                      |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Menus, routes and access checks                                  | [Demo menus](src/server/demo/menus.ts), [routes](src/router/routes), [route guard](src/router/guards/permission-guard.ts) |
+| Users, roles, avatars and passwords                              | [Pages](src/views), [demo API](src/server/api), [local data](src/server/demo/storage.ts)                                  |
+| Sidebar and top navigation, tabs, 14 accent colors and dark mode | [Layouts](src/layouts), [settings](src/config/settings.ts)                                                                |
+| Chinese and English text, including sample display names         | [Translations](src/i18n), [language switch](src/components/LanguageToggle.vue)                                            |
 
 ### Data and reset
 
