@@ -30,7 +30,7 @@ async function refreshProfile() {
   try {
     if (!await auth.refreshSession()) await router.replace('/login')
   } catch {
-    Message.warning(t('资料已保存，刷新失败，请重试'))
+    if (auth.hasLogin) Message.warning(t('资料已保存，刷新失败，请重试'))
   }
 }
 

@@ -1,11 +1,5 @@
 import Avatar from './Avatar.vue'
-import Bell from './Bell.vue'
-import FullScreen from './FullScreen.vue'
 import ResponsivePanel from './ResponsivePanel.vue'
+import NavbarActions from '~/layouts/components/navbar-items/NavbarActions.vue'
 
-export {
-  Bell,
-  Avatar,
-  FullScreen,
-  ResponsivePanel,
-}
+export { Avatar, NavbarActions, ResponsivePanel }

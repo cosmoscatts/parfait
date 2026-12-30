@@ -1,6 +1,6 @@
-import { t } from '~/i18n'
 import type { Session } from '~/types'
 
+import { t } from '../i18n'
 import { roleLabel, userLabel } from './labels'
 import type { Account, DemoData } from './storage'
 import { currentAccount, DEMO_KEY, failure, menusFor, readDemo, saveDemo, success } from './storage'
@@ -56,7 +56,7 @@ export const AuthApi = {
     return account ? toSession(account, data) : null
   },
 
-  logout() {
+  async logout() {
     sessionStorage.removeItem('authStore')
   },
 
@@ -92,4 +92,4 @@ export const AuthApi = {
     current.updateTime = new Date().toISOString()
     return saveDemo(data, false)
   },
-}
+} satisfies typeof import('~/server/api/auth').AuthApi

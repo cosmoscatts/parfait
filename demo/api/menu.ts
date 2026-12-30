@@ -1,5 +1,4 @@
-import { t } from '~/i18n'
-
+import { t } from '../i18n'
 import { currentAccount, failure, hasAccess, menusFor, readDemo, ROLE_MENU, success } from './storage'
 
 export const MenuApi = {
@@ -10,4 +9,4 @@ export const MenuApi = {
     const role = data.roles.find(item => item.id === account?.roleId)
     return success(menusFor(role?.menuIdList ?? []))
   },
-}
+} satisfies typeof import('~/server/api/menu').MenuApi

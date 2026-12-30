@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { IconSearch } from '@arco-design/web-vue/es/icon'
 
-import { APP_META, APP_LAYOUT_PARAMS as PARAMS } from '~/config'
+import { APP_LAYOUT_PARAMS as PARAMS } from '~/config'
 import { t } from '~/i18n'
-import { preview } from '~/server/api/preview'
 import { isMobile, isPC } from '~/shared/display'
 
 import {
   Avatar,
-  Bell,
-  FullScreen,
+  NavbarActions,
   ResponsivePanel,
 } from './navbar-items'
 
@@ -47,22 +45,7 @@ const logoWidth = computed(() => (isPC.value && !isVertical.value)
         </kbd>
       </button>
 
-      <a-tooltip v-if="APP_META.github" :content="t('GitHub 仓库')" position="bottom">
-        <a
-          class="icon-btn w-32px h-32px"
-          :href="APP_META.github"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="GitHub"
-          aria-label="GitHub"
-        >
-          <span class="i-ri-github-line text-18px" />
-        </a>
-      </a-tooltip>
-      <Bell v-if="preview" />
-      <FullScreen />
-      <LanguageToggle />
-      <DarkToggle />
+      <NavbarActions />
       <div class="w-1px h-18px bg-[var(--pf-border)] mx-1.5" />
       <Avatar />
     </div>

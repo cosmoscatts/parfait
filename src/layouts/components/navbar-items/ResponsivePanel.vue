@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { APP_META, APP_LAYOUT_PARAMS as PARAMS } from '~/config'
+import { APP_LAYOUT_PARAMS as PARAMS } from '~/config'
 import { t } from '~/i18n'
-import { preview } from '~/server/api/preview'
 
-import { Avatar, Bell, FullScreen } from '.'
+import { Avatar, NavbarActions } from '.'
 
 import Menu from '../Menu.vue'
 
@@ -40,21 +39,7 @@ watch(() => route.path, () => {
       <div class="flex items-center justify-between px-4 py-3 border-b border-b-solid border-[var(--pf-border)]">
         <Avatar />
         <div class="flex items-center gap-1">
-          <a
-            v-if="APP_META.github"
-            class="icon-btn w-30px h-30px"
-            :href="APP_META.github"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="GitHub"
-            aria-label="GitHub"
-          >
-            <span class="i-ri-github-line text-17px" />
-          </a>
-          <Bell v-if="preview" />
-          <FullScreen />
-          <LanguageToggle />
-          <DarkToggle />
+          <NavbarActions />
         </div>
       </div>
       <div class="flex-1 overflow-y-auto py-2">

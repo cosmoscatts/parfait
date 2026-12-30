@@ -1,8 +1,8 @@
-import { t } from '~/i18n'
+import type { RoleQuery } from '~/server/api/role'
 import type { Role } from '~/types'
 
+import { t } from '../i18n'
 import { roleLabel } from './labels'
-import type { ListQuery } from './storage'
 import {
   ADMIN_ROLE_ID,
   canAssign,
@@ -17,8 +17,6 @@ import {
   saveDemo,
   success,
 } from './storage'
-
-export type RoleQuery = ListQuery
 
 function saveRole(body: Role, edit: boolean) {
   const data = readDemo()
@@ -62,6 +60,12 @@ export const RoleApi = {
     const account = currentAccount(data)
     const records = page.records.map(role => ({
       ...role,
+      get displayName() {
+        return roleLabel(role.name, role.id)
+      },
+      get displayDescription() {
+        return roleLabel(role.description, role.id)
+      },
       builtIn: role.id === ADMIN_ROLE_ID,
       current: account?.roleId === role.id,
       editable: canAssign(data, role),
@@ -73,11 +77,11 @@ export const RoleApi = {
     return saveRole(body, false)
   },
 
-  async updateRole(body: Role) {
+  async updateRole(body: Role & { id: number }) {
     return saveRole(body, true)
   },
 
-  async deleteRole({ id }: Role) {
+  async deleteRole(id: number) {
     const data = readDemo()
     if (!hasAccess(data, ROLE_MENU)) return failure(t('没有角色管理权限'))
     const role = data.roles.find(item => item.id === id)
@@ -88,4 +92,4 @@ export const RoleApi = {
     data.roles = data.roles.filter(item => item.id !== id)
     return saveDemo(data)
   },
-}
+} satisfies typeof import('~/server/api/role').RoleApi

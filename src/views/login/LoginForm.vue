@@ -4,33 +4,24 @@ import { IconArrowRight, IconLock, IconUser } from '@arco-design/web-vue/es/icon
 
 import { APP_META } from '~/config'
 import { t } from '~/i18n'
-import { type DemoLoginOption, preview } from '~/server/api/preview'
 import { findFirstRouteInPermission } from '~/utils/permission'
 import { showRequestError } from '~/utils/request'
 
 defineOptions({ name: 'LoginForm' })
 
-const { accounts } = defineProps<{ accounts: DemoLoginOption[] }>()
-const username = defineModel<string>('username', { required: true })
+const { description } = defineProps<{ description?: string }>()
+const username = defineModel<string>('username', { default: '' })
+const password = defineModel<string>('password', { default: '' })
 
 const router = useRouter()
 const authStore = useAuthStore()
 const { loading, startLoading, endLoading } = useLoading()
 const formRef = useTemplateRef('formRef')
 
-const currentDemo = computed(() => accounts.find(item => item.username === username.value.trim()))
-const formModel = reactive({
-  username,
-  password: import.meta.env.DEV && currentDemo.value?.useDefaultPassword ? preview?.password ?? '' : '',
-})
-
+const formModel = reactive({ username, password })
 const validateTrigger = ref<('change' | 'input' | 'focus' | 'blur')[]>(['change', 'input'])
 
-function selectDemoAccount(account: DemoLoginOption) {
-  username.value = account.username
-  formModel.password = account.useDefaultPassword ? preview?.password ?? '' : ''
-  formRef.value?.clearValidate()
-}
+defineExpose({ clearValidate: () => formRef.value?.clearValidate() })
 
 async function submit({ errors }: { errors?: Record<string, ValidatedError> }) {
   if (errors || loading.value) return
@@ -61,7 +52,7 @@ async function submit({ errors }: { errors?: Record<string, ValidatedError> }) {
         {{ t('欢迎回到 {name}', { name: APP_META.name }) }}
       </h2>
       <p class="mt-1.5 text-13.5px text-[var(--pf-text-3)] m-0">
-        {{ accounts.length ? t('输入账号和密码，或选择下方的演示账号。') : t('输入账号和密码。') }}
+        {{ description || t('输入账号和密码。') }}
       </p>
     </div>
 
@@ -135,38 +126,6 @@ async function submit({ errors }: { errors?: Record<string, ValidatedError> }) {
         </a-button>
       </a-form-item>
     </a-form>
-
-    <div v-if="preview && accounts.length" class="mt-6 pt-5 border-t border-t-solid border-[var(--pf-border-subtle)]">
-      <div class="flex items-center justify-between mb-2.5">
-        <span class="text-12px font-medium text-[var(--pf-text-2)]">{{ t('演示账号') }}</span>
-        <span class="text-11.5px font-mono text-[var(--pf-text-3)]">
-          {{ currentDemo && !currentDemo.useDefaultPassword ? t('请输入修改后的密码') : t('初始密码 {password}', { password: preview.password }) }}
-        </span>
-      </div>
-      <div class="grid grid-flow-col auto-cols-fr gap-2">
-        <button
-          v-for="item in accounts"
-          :key="item.username"
-          type="button"
-          class="min-w-0 flex flex-col items-start px-2.5 py-2.5 rounded-8px border border-solid text-left cursor-pointer transition-all duration-150"
-          :class="currentDemo === item
-            ? 'border-primary bg-primary_soft'
-            : 'border-[var(--pf-border)] bg-[var(--pf-bg-subtle)]/55 hover:border-[var(--pf-border-strong)] hover:bg-[var(--pf-bg-subtle)]'"
-          @click="selectDemoAccount(item)"
-        >
-          <span
-            class="max-w-full truncate text-12.5px font-medium leading-tight"
-            :title="preview.roleLabel(item.role, item.roleId)"
-            :class="currentDemo === item ? 'text-primary' : 'text-[var(--pf-text-1)]'"
-          >
-            {{ preview.roleLabel(item.role, item.roleId) }}
-          </span>
-          <span class="text-11px font-mono text-[var(--pf-text-3)] mt-1">
-            {{ item.username }}
-          </span>
-        </button>
-      </div>
-    </div>
   </div>
 </template>
 

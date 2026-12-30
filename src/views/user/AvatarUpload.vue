@@ -63,7 +63,7 @@ defineExpose({ reading })
         </a-button>
       </div>
       <span class="text-12px text-[var(--pf-text-3)]">
-        {{ t('支持常见图片格式，建议 2MB 以内，自动持久化保存在本地。') }}
+        {{ t('支持常见图片格式，建议 2MB 以内。') }}
       </span>
     </div>
 

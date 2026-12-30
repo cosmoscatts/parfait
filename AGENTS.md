@@ -1,6 +1,6 @@
 # 在 Parfait 中开发
 
-Parfait 是 Vue 3.5、TypeScript、Pinia、Vue Router 和 Arco Design 的前端脚手架。`~` 指向 `src`。仓库默认使用浏览器演示数据。
+Parfait 是 Vue 3.5、TypeScript、Pinia、Vue Router 和 Arco Design 的前端脚手架。`~` 指向 `src`。默认通过 HTTP 接入后端。根目录的 `demo/` 只用于可选演示，正式业务开发无需修改它。`src/` 不得依赖 `demo/`。
 
 ## 新增业务页
 
@@ -12,6 +12,8 @@ Parfait 是 Vue 3.5、TypeScript、Pinia、Vue Router 和 Arco Design 的前端�
 
 ## 接入项目与验证
 
-[接入已有后端](docs/backend.md) 说明如何替换 `src/server/demo`。登录身份只依赖 `src/types/session.ts` 的展示和授权数据。业务页不要直接读演示存储。
+[接入已有后端](docs/backend.md) 说明默认接口约定及如何适配 `src/server/api`。登录身份只依赖 `src/types/session.ts` 的展示和授权数据。业务页不要直接读演示存储。
 
 按 `.nvmrc` 和 `package.json` 使用 Node 和 pnpm。`pnpm dev` 启动开发服务。`pnpm lint:fix` 格式化脚本和样式。`pnpm check` 执行类型检查、ESLint、Stylelint、Vitest 和构建。浏览器测试读取 `dist`，构建后运行 `pnpm test:e2e --workers=3`，本机使用 Chrome 时加 `PLAYWRIGHT_CHANNEL=chrome`。
+
+演示模式由 Vite Alias 切换。使用 `pnpm dev:demo` 启动，使用 `pnpm build:demo` 和 `pnpm test:e2e:demo --workers=3` 验证。两种构建共用 `dist/`，测试前请确认构建模式。

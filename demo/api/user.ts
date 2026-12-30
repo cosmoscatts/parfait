@@ -1,9 +1,10 @@
-import { t } from '~/i18n'
-import type { User, UserForm } from '~/types'
+import type { UserQuery } from '~/server/api/user'
+import type { UserForm } from '~/types'
 
+import { t } from '../i18n'
 import { makeCredential } from './auth'
-import { userLabel } from './labels'
-import type { Account, DemoData, ListQuery } from './storage'
+import { roleLabel, userLabel } from './labels'
+import type { Account, DemoData } from './storage'
 import {
   ADMIN_ID,
   canAssign,
@@ -17,11 +18,6 @@ import {
   success,
   USER_MENU,
 } from './storage'
-
-export interface UserQuery extends ListQuery {
-  username?: string
-  roleId?: number
-}
 
 function canManage(data: DemoData, user: Account) {
   const role = data.roles.find(item => item.id === user.roleId)
@@ -65,24 +61,42 @@ export const UserApi = {
     const users = data.users.filter(item => item.username.toLowerCase().includes(keyword)
       && (query.roleId == null || item.roleId === query.roleId))
     const page = queryList(users, query, item => userLabel(item.name, item.id))
-    return success({ ...page, records: page.records.map(user => publicUser(user, data.roles)) })
+    const records = page.records.map((user) => {
+      const record = publicUser(user, data.roles)
+      return {
+        ...record,
+        get displayName() {
+          return userLabel(user.name, user.id)
+        },
+        get roleName() {
+          return roleLabel(record.role?.name, user.roleId)
+        },
+      }
+    })
+    return success({ ...page, records })
   },
 
   async fetchRoleOptions() {
     const data = readDemo()
     if (!hasAccess(data, USER_MENU)) return []
-    return data.roles.map(role => ({ value: role.id, label: role.name, disabled: !canAssign(data, role) }))
+    return data.roles.map(role => ({
+      value: role.id,
+      get label() {
+        return roleLabel(role.name, role.id)
+      },
+      disabled: !canAssign(data, role),
+    }))
   },
 
   addUser(body: UserForm) {
     return saveUser(body, false)
   },
 
-  updateUser(body: UserForm) {
+  updateUser(body: UserForm & { id: number }) {
     return saveUser(body, true)
   },
 
-  async deleteUser({ id }: User) {
+  async deleteUser(id: number) {
     const data = readDemo()
     const user = data.users.find(item => item.id === id)
     if (!user) return failure(t('用户不存在'))
@@ -91,4 +105,4 @@ export const UserApi = {
     data.users = data.users.filter(item => item.id !== id)
     return saveDemo(data)
   },
-}
+} satisfies typeof import('~/server/api/user').UserApi

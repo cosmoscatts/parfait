@@ -3,9 +3,9 @@ import { IconLineHeight, IconPlus, IconRefresh } from '@arco-design/web-vue/es/i
 import type { SelectOptionData } from '@arco-design/web-vue/es/select/interface'
 
 import { labelOf, t } from '~/i18n'
-import { roleLabel, UserApi, userLabel, type UserQuery } from '~/server/api/user'
+import { UserApi, type UserQuery } from '~/server/api/user'
 import { formatDate } from '~/shared/date'
-import type { User, UserForm } from '~/types'
+import type { UserForm, UserRow } from '~/types'
 import { avatarUrl } from '~/utils/avatar'
 import { showRequestError } from '~/utils/request'
 
@@ -18,7 +18,7 @@ defineOptions({ name: 'UserPage' })
 
 type TableDensity = 'mini' | 'small' | 'medium' | 'large'
 
-const { records, pagination, loading, search, loadPage, changePageSize, formatRowIndex } = usePagedList<User, UserQuery>(UserApi.fetchUserList)
+const { records, pagination, loading, search, loadPage, changePageSize, formatRowIndex } = usePagedList<UserRow, UserQuery>(UserApi.fetchUserList)
 const getBaseFormModel = (): UserQuery => ({
   username: '',
   name: '',
@@ -34,8 +34,7 @@ function resetQuery() {
 search(query.value)
 
 const { saving, modalVisible, submit } = useRecordEditor()
-const modalType = ref<'add' | 'edit'>('add')
-const selectedUser = ref<User>({})
+const selectedUser = shallowRef<UserRow>()
 const columns = computed(() => baseColumns.map(column => ({ ...column, title: labelOf(column.title) })))
 const density = ref<TableDensity>('medium')
 
@@ -45,41 +44,40 @@ const densityOptions: { label: string; value: TableDensity }[] = [
   { label: '宽松', value: 'large' },
 ]
 
-const rawRoles = ref<SelectOptionData[]>([])
-const roleOptions = computed(() => rawRoles.value.map(item => ({ ...item, label: roleLabel(item.label, Number(item.value)) })))
+const roleOptions = ref<SelectOptionData[]>([])
 const filterOptions = computed(() => roleOptions.value.map(({ label, value }) => ({ label, value })))
 UserApi.fetchRoleOptions()
-  .then(options => rawRoles.value = options)
+  .then(options => roleOptions.value = options)
   .catch(error => showRequestError(error, t('角色列表加载失败')))
 
-function roleTagColor(roleId?: number) {
-  if (roleId === 1) return 'arcoblue'
-  if (roleId === 2) return 'green'
-  if (roleId === 3) return 'gray'
-  return 'purple'
+const ROLE_COLORS = ['purple', 'arcoblue', 'green', 'gray']
+
+function roleTagColor(roleId = 0) {
+  return ROLE_COLORS[Math.abs(roleId) % ROLE_COLORS.length]
 }
 
-function showModal(type: 'add' | 'edit', record: User = {}) {
-  modalType.value = type
+function showModal(record?: UserRow) {
   selectedUser.value = record
   modalVisible.value = true
 }
 
 async function saveUser(data: UserForm) {
-  const adding = modalType.value === 'add'
-  const save = adding ? UserApi.addUser : UserApi.updateUser
-  if (await submit(() => save(data), t('保存成功'))) {
-    await loadPage(adding ? 1 : pagination.current)
+  const record = selectedUser.value
+  const save = record
+    ? () => UserApi.updateUser({ ...data, id: record.id })
+    : () => UserApi.addUser(data)
+  if (await submit(save, t('保存成功'))) {
+    await loadPage(record ? pagination.current : 1)
   }
 }
 
-function deleteUser({ id, name }: User) {
+function deleteUser({ id, name, displayName }: UserRow) {
   Modal.info({
     title: t('删除确认'),
-    content: t('确定要删除用户「{name}」吗？', { name: name ?? '' }),
+    content: t('确定要删除用户「{name}」吗？', { name: displayName ?? name ?? '' }),
     hideCancel: false,
     onOk: async () => {
-      if (await submit(() => UserApi.deleteUser({ id }), t('删除成功'))) {
+      if (await submit(() => UserApi.deleteUser(id), t('删除成功'))) {
         await loadPage(pagination.current)
       }
     },
@@ -127,7 +125,7 @@ function deleteUser({ id, name }: User) {
               </a-doption>
             </template>
           </a-dropdown>
-          <a-button type="primary" size="small" @click="showModal('add')">
+          <a-button type="primary" size="small" @click="showModal()">
             <template #icon>
               <IconPlus />
             </template>
@@ -165,11 +163,11 @@ function deleteUser({ id, name }: User) {
           </div>
         </template>
         <template #name="{ record }">
-          <span class="font-medium text-[var(--pf-text-1)]">{{ userLabel(record.name, record.id) }}</span>
+          <span class="font-medium text-[var(--pf-text-1)]">{{ record.displayName ?? record.name }}</span>
         </template>
         <template #roleId="{ record }">
           <a-tag size="small" :color="roleTagColor(record.roleId)">
-            {{ roleLabel(record?.role?.name, record.roleId) || t('无') }}
+            {{ record.roleName || record.role?.name || t('无') }}
           </a-tag>
         </template>
         <template #createTime="{ record }">
@@ -184,7 +182,7 @@ function deleteUser({ id, name }: User) {
         </template>
         <template #action="{ record }">
           <div class="inline-flex items-center justify-end gap-1 whitespace-nowrap">
-            <a-button type="text" size="mini" class="!px-1" @click="showModal('edit', record)">
+            <a-button type="text" size="mini" class="!px-1" @click="showModal(record)">
               {{ t('编辑') }}
             </a-button>
             <span class="w-1px h-12px bg-[var(--pf-border)]" />
@@ -205,7 +203,6 @@ function deleteUser({ id, name }: User) {
     <FormModal
       v-model:visible="modalVisible"
       :saving="saving"
-      :type="modalType"
       :role-options="roleOptions"
       :user="selectedUser"
       @save-user="saveUser"

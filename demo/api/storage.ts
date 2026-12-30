@@ -1,8 +1,8 @@
 import dayjs from 'dayjs'
 
-import { t } from '~/i18n'
-import type { Menu, PageData, Pagination, Result, Role, User } from '~/types'
+import type { ListQuery, Menu, PageData, Result, Role, User } from '~/types'
 
+import { t } from '../i18n'
 import { defaultMenus } from './menus'
 
 export const DEMO_KEY = 'PARFAIT_DEMO_V1'
@@ -11,7 +11,7 @@ export const ADMIN_ROLE_ID = 1
 export const USER_MENU = 10201
 export const ROLE_MENU = 10202
 
-export type DemoRole = Required<Omit<Role, 'builtIn' | 'current' | 'editable'>>
+export type DemoRole = Required<Pick<Role, 'id' | 'name' | 'description' | 'menuIdList' | 'createTime' | 'updateTime'>>
 export interface Account extends Required<Pick<User, 'id' | 'username' | 'name' | 'roleId' | 'createTime' | 'updateTime'>> {
   avatar?: string
   credential?: { salt: string; hash: string }
@@ -23,12 +23,6 @@ export interface DemoData {
   roles: DemoRole[]
   nextUserId: number
   nextRoleId: number
-}
-
-export interface ListQuery extends Partial<Pagination> {
-  name?: string
-  createTime?: string[]
-  updateTime?: string[]
 }
 
 // 权限只授予可访问的页面。父节点由已授权的子节点推导，不能据此开放全部子菜单。
@@ -128,7 +122,7 @@ export function saveDemo(data: DemoData, notify = true) {
   }
 }
 
-export function publicUser(account: Account, roles: DemoRole[]): User {
+export function publicUser(account: Account, roles: DemoRole[]) {
   const { id, username, name, roleId, avatar, createTime, updateTime } = account
   return { id, username, name, roleId, avatar, createTime, updateTime, builtIn: id === ADMIN_ID, role: roles.find(item => item.id === roleId) }
 }

@@ -2,13 +2,13 @@
 
 [简体中文](README.md) · English · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-Parfait is a lightweight Vue 3 and TypeScript admin template. Three demo accounts let you trace how a role affects navigation, search results, direct links and active sessions. The demo runs entirely in the browser.
+Parfait is a lightweight Vue 3 and TypeScript admin template. The starter connects to an HTTP backend by default. Three optional demo accounts let you trace how a role affects navigation, search results, direct links and active sessions. The demo runs entirely in the browser.
 
 Guides in Chinese · [First business page](docs/first-page.md) · [Connect a backend](docs/backend.md) · [Coding agent guide](AGENTS.md)
 
 ![Parfait dashboard showing users by role, page access and recent changes](docs/images/dashboard-en.png)
 
-The [Netlify demo](https://parfait.netlify.app/) may run a different version. Run this branch locally to reproduce the screenshots and the walkthrough below.
+The [Netlify demo](https://parfait.netlify.app/) may run a different version. Run `pnpm dev:demo` locally to reproduce the screenshots and the walkthrough below.
 
 ## Run locally
 
@@ -24,11 +24,18 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
+| Use case                               | Development     | Build             |
+| -------------------------------------- | --------------- | ----------------- |
+| Connect your backend                   | `pnpm dev`      | `pnpm build`      |
+| Try the browser demo without a backend | `pnpm dev:demo` | `pnpm build:demo` |
+
+The default sign-in requires a backend at `/api`. Set `VITE_BASE_API_URL` in `.env.development.local` to change it. You can remove the entire `demo/` directory without editing the starter. Both builds write to `dist/`. Use `pnpm build` for your application.
+
 Open [localhost:3333](http://localhost:3333/) and select **EN** in the top right. After sign-in, the language switch is in the toolbar or the mobile navigation drawer. Use localhost or HTTPS so Web Crypto is available when creating users or changing passwords.
 
 ## Try a permissions change
 
-Choose a demo account on the sign-in page to fill in its credentials. All three accounts start with the password `123456`.
+Run `pnpm dev:demo` and choose a demo account on the sign-in page to fill in its credentials. All three accounts start with the password `123456`.
 
 | Username | Initial role | Default access                      |
 | -------- | ------------ | ----------------------------------- |
@@ -50,12 +57,12 @@ Choose a demo account on the sign-in page to fill in its credentials. All three 
 
 ## Where to start
 
-| To change                                                        | Open                                                                                                                      |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Menus, routes and access checks                                  | [Demo menus](src/server/demo/menus.ts), [routes](src/router/routes), [route guard](src/router/guards/permission-guard.ts) |
-| Users, roles, avatars and passwords                              | [Pages](src/views), [demo API](src/server/api), [local data](src/server/demo/storage.ts)                                  |
-| Sidebar and top navigation, tabs, 14 accent colors and dark mode | [Layouts](src/layouts), [settings](src/config/settings.ts)                                                                |
-| Chinese and English text, including sample display names         | [Translations](src/i18n), [language switch](src/components/LanguageToggle.vue)                                            |
+| To change                                                        | Open                                                                                                                     |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Menus, routes and access checks                                  | [Session menus](src/types/session.ts), [routes](src/router/routes), [route guard](src/router/guards/permission-guard.ts) |
+| Users, roles, avatars and passwords                              | [Pages](src/views), [HTTP API](src/server/api), [backend guide](docs/backend.md)                                         |
+| Sidebar and top navigation, tabs, 14 accent colors and dark mode | [Layouts](src/layouts), [settings](src/config/settings.ts)                                                               |
+| Chinese and English text                                         | [Translations](src/i18n), [language switch](src/components/LanguageToggle.vue)                                           |
 
 ### Data and reset
 
@@ -73,6 +80,8 @@ pnpm preview
 ```
 
 `pnpm check` runs type checking, ESLint, Stylelint, Vitest and the production build. Playwright serves the latest `dist/`. Run `pnpm build` first when running browser tests separately. On macOS and Linux, you can use an existing Chrome installation with `PLAYWRIGHT_CHANNEL=chrome pnpm test:e2e --workers=3`.
+
+For the demo suite, run `pnpm build:demo` followed by `pnpm test:e2e:demo --workers=3`.
 
 Serve `dist/` from a domain root or a subdirectory. The repository includes a [Netlify configuration](netlify.toml) and a [manual Pages deployment](.github/workflows/ci.yml). See [deployment instructions](CONTRIBUTING.md#deployment).
 

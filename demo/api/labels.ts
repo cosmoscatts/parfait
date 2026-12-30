@@ -1,4 +1,6 @@
-import { isEnglish, labelOf, t } from '~/i18n'
+import { isEnglish } from '~/i18n'
+
+import { labelOf, t } from '../i18n'
 
 // 只翻译预置示例值，编辑表单和存储始终使用原始数据。
 const DEMO_ROLES: Record<number, string[]> = {

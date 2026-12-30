@@ -15,3 +15,9 @@ export interface User {
 export interface UserForm extends Pick<User, 'id' | 'username' | 'name' | 'avatar' | 'roleId'> {
   password?: string
 }
+
+export interface UserRow extends User {
+  id: number
+  displayName?: string
+  roleName?: string
+}

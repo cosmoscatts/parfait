@@ -3,12 +3,51 @@ import { AxiosError } from 'axios'
 import { expect, it, vi } from 'vitest'
 
 import { TOKEN_KEY } from '../src/config'
+import * as crypto from '../src/utils/crypto'
 import { createHttpClient } from '../src/utils/request'
 import { Token } from '../src/utils/token'
 
+it('损坏的凭据只清理一次，不阻塞后续请求和重新登录', async () => {
+  const decode = vi.spyOn(crypto, 'cryptoDecode').mockImplementationOnce(() => {
+    throw new Error('Malformed UTF-8 data')
+  })
+  sessionStorage.setItem(TOKEN_KEY, 'invalid')
+  try {
+    const http = createHttpClient()
+    http.client.defaults.adapter = async config => ({
+      config,
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+      data: { code: 0, data: config.headers.get('Authorization') },
+    })
+    expect((await http.get('/session')).data).toBeUndefined()
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBeNull()
+    expect(Token.get()).toBeNull()
+    expect(decode).toHaveBeenCalledTimes(1)
+    Token.set('new-token')
+    expect(Token.get()).toBe('new-token')
+  } finally {
+    decode.mockRestore()
+    Token.remove()
+  }
+})
+
+it('只从当前标签页读取令牌，忽略旧的共享凭据', () => {
+  Token.set('tab-token')
+  expect(localStorage.getItem(TOKEN_KEY)).toBeNull()
+  localStorage.setItem(TOKEN_KEY, sessionStorage.getItem(TOKEN_KEY) ?? '')
+  Token.remove()
+  try {
+    expect(Token.get()).toBeNull()
+  } finally {
+    localStorage.removeItem(TOKEN_KEY)
+  }
+})
+
 it('兼容旧版令牌，动态注入认证头且不覆盖单次显式请求头', async () => {
   // 由 crypto-js 4.2.0 生成的测试数据。
-  localStorage.setItem(TOKEN_KEY, 'U2FsdGVkX19V6+ZJGRWnm4ZdSdig1DG4OahuZIwTrSMGXGlc69CTiOo4lixAy9wK')
+  sessionStorage.setItem(TOKEN_KEY, 'U2FsdGVkX19V6+ZJGRWnm4ZdSdig1DG4OahuZIwTrSMGXGlc69CTiOo4lixAy9wK')
   const http = createHttpClient()
   http.client.defaults.adapter = async config => ({
     config,

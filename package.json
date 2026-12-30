@@ -11,15 +11,18 @@
   },
   "scripts": {
     "dev": "vite --port 3333 --open",
+    "dev:demo": "vite --mode demo --port 3333 --open",
     "build": "vite build",
+    "build:demo": "vite build --mode demo",
     "preview": "vite preview",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix && pnpm lint:style:fix",
     "typecheck": "vue-tsc --noEmit",
-    "lint:style": "stylelint \"src/**/*.{css,scss,less,vue}\"",
+    "lint:style": "stylelint \"{src,demo}/**/*.{css,scss,less,vue}\"",
     "lint:style:fix": "pnpm lint:style --fix",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:demo": "playwright test --config demo/playwright.config.ts",
     "check": "pnpm typecheck && pnpm lint && pnpm lint:style && pnpm test && pnpm build"
   },
   "dependencies": {

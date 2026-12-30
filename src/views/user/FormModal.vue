@@ -10,13 +10,11 @@ import AvatarUpload from './AvatarUpload.vue'
 defineOptions({ name: 'UserModal' })
 
 const {
-  user = {},
-  type = 'add',
+  user,
   saving = false,
   roleOptions = [],
 } = defineProps<{
   user?: User
-  type?: 'add' | 'edit'
   saving?: boolean
   roleOptions?: SelectOptionData[]
 }>()
@@ -29,13 +27,12 @@ const formRef = useTemplateRef('formRef')
 const validateTrigger = ref<('change' | 'input' | 'focus' | 'blur')[]>(['change', 'input'])
 
 const formModel = reactive<UserForm & { checkPass?: string }>({})
-const isBuiltInAdmin = computed(() => type === 'edit' && user.builtIn)
+const isBuiltInAdmin = computed(() => user?.builtIn)
 
 watch(visible, (open) => {
   if (!open) return
-  const source = type === 'edit' ? user : {}
+  const source = user ?? {}
   Object.assign(formModel, {
-    id: source.id,
     username: source.username ?? '',
     name: source.name ?? '',
     avatar: source.avatar,
@@ -52,8 +49,8 @@ function checkPassword(value: string, done: (message?: string) => void) {
 
 async function handleOk() {
   if (saving || uploaderRef.value?.reading || !formRef.value || await formRef.value.validate()) return
-  const { id, username, name, avatar, roleId, password } = formModel
-  emit('save-user', { id, username, name, avatar, roleId, password: type === 'add' ? password : undefined })
+  const { username, name, avatar, roleId, password } = formModel
+  emit('save-user', { username, name, avatar, roleId, password: !user ? password : undefined })
 }
 </script>
 
@@ -64,12 +61,12 @@ async function handleOk() {
     unmount-on-close
     :mask-closable="false"
     :ok-loading="saving || uploaderRef?.reading"
-    :ok-text="type === 'add' ? t('添加') : t('更新')"
+    :ok-text="!user ? t('添加') : t('更新')"
     @ok="handleOk"
     @cancel="!saving && (visible = false)"
   >
     <template #title>
-      {{ type === 'add' ? t('添加用户') : t('编辑用户') }}
+      {{ !user ? t('添加用户') : t('编辑用户') }}
     </template>
 
     <a-alert v-if="isBuiltInAdmin" type="info" class="mb-4">
@@ -119,7 +116,7 @@ async function handleOk() {
         </a-form-item>
       </div>
 
-      <div v-if="type === 'add'" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+      <div v-if="!user" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
         <a-form-item
           field="password"
           :label="t('密码')"

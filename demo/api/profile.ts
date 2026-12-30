@@ -1,6 +1,6 @@
-import { t } from '~/i18n'
 import type { User } from '~/types'
 
+import { t } from '../i18n'
 import { currentAccount, failure, readDemo, saveDemo } from './storage'
 
 export const ProfileApi = {
@@ -23,4 +23,4 @@ export const ProfileApi = {
     user.updateTime = new Date().toISOString()
     return saveDemo(data, false)
   },
-}
+} satisfies typeof import('~/server/api/profile').ProfileApi

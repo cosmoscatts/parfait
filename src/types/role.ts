@@ -9,3 +9,9 @@ export interface Role {
   current?: boolean
   editable?: boolean
 }
+
+export interface RoleRow extends Role {
+  id: number
+  displayName?: string
+  displayDescription?: string
+}

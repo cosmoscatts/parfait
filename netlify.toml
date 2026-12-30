@@ -1,6 +1,6 @@
 [build]
 publish = "dist"
-command = "pnpm build"
+command = "if [ -d demo ]; then pnpm build:demo; else pnpm build; fi"
 
 [build.environment]
 NODE_VERSION = "22.23.3"

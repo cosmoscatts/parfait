@@ -5,14 +5,17 @@ import {
   IconRight,
 } from '@arco-design/web-vue/es/icon'
 
-import { labelOf, t } from '~/i18n'
-import { DashboardApi, roleLabel, userLabel } from '~/server/api/dashboard'
-import { preview } from '~/server/api/preview'
 import { formatDate } from '~/shared/date'
 import { isDark, toggleDark } from '~/shared/display'
 import type { User } from '~/types'
 import { avatarUrl } from '~/utils/avatar'
 import { menuPaths } from '~/utils/permission'
+
+import { DashboardApi } from '../../api/dashboard'
+import { roleLabel, userLabel } from '../../api/labels'
+import { pageAccess } from '../../api/preview'
+import { menuKeys } from '../../api/storage'
+import { t } from '../../i18n'
 
 defineOptions({
   name: 'DashboardWorkspace',
@@ -32,11 +35,10 @@ const authStore = useAuthStore()
 const users = shallowRef<User[]>([])
 const roles = shallowRef<Awaited<ReturnType<typeof DashboardApi.fetchWorkspace>>['roles']>([])
 const loadError = ref(false)
-const { hasUserAccess, hasRoleAccess } = defineProps<{
-  hasUserAccess: boolean
-  hasRoleAccess: boolean
-}>()
-const isManager = computed(() => hasUserAccess || hasRoleAccess)
+const paths = computed(() => menuPaths(authStore.menus))
+const hasUserAccess = computed(() => paths.value.includes('/system/user'))
+const hasRoleAccess = computed(() => paths.value.includes('/system/role'))
+const isManager = computed(() => hasUserAccess.value || hasRoleAccess.value)
 
 watch(() => authStore.user, async (_, __, onCleanup) => {
   if (!isManager.value) return
@@ -84,13 +86,7 @@ const roleDistribution = computed<RoleDistribution[]>(() => {
     .sort((a, b) => b.count - a.count)
 })
 
-const permissionMatrix = computed(() => preview
-  ? preview.pageAccess(preview.menuKeys(authStore.menus))
-  : menuPaths(authStore.menus).map(path => ({
-      title: labelOf(String(router.resolve(path).meta.title ?? path)),
-      path,
-      allowed: true,
-    })))
+const permissionMatrix = computed(() => pageAccess(menuKeys(authStore.menus)))
 const accessibleCount = computed(() => permissionMatrix.value.filter(item => item.allowed).length)
 </script>
 
@@ -333,7 +329,7 @@ const accessibleCount = computed(() => permissionMatrix.value.filter(item => ite
             <dt class="text-[var(--pf-text-3)]">{{ t('组件与样式') }}</dt>
             <dd class="m-0 font-mono text-12.5px text-[var(--pf-text-1)]">Arco + UnoCSS</dd>
           </div>
-          <div v-if="preview" class="flex items-center justify-between">
+          <div class="flex items-center justify-between">
             <dt class="text-[var(--pf-text-3)]">{{ t('演示存储') }}</dt>
             <dd class="m-0 font-mono text-12.5px text-[var(--pf-text-1)]">localStorage</dd>
           </div>

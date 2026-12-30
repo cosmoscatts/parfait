@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import { Badge as ABadge, Popover as APopover } from '@arco-design/web-vue'
 import { IconCalendar, IconMessage, IconNotification } from '@arco-design/web-vue/es/icon'
 import type { Component } from 'vue'
 
-import { labelOf, t } from '~/i18n'
-
+import { labelOf, t } from '../i18n'
 import type { BellData, BellTabData } from './types'
 
 import BellMessage from './BellMessage.vue'
+
+import '@arco-design/web-vue/es/badge/style/css.js'
+import '@arco-design/web-vue/es/popover/style/css.js'
 
 defineOptions({ name: 'NavbarBell' })
 
@@ -76,9 +79,9 @@ function clearCurrent() {
 
 <template>
   <div class="flex-y-center">
-    <a-popover trigger="click" position="br" :content-style="{ padding: '0' }">
+    <APopover trigger="click" position="br" :content-style="{ padding: '0' }">
       <a-tooltip :content="t('消息通知')" position="bottom">
-        <a-badge :count="totalCnt" dot :offset="[-4, 4]">
+        <ABadge :count="totalCnt" dot :offset="[-4, 4]">
           <button
             type="button"
             class="icon-btn w-32px h-32px border-0 bg-transparent"
@@ -86,7 +89,7 @@ function clearCurrent() {
           >
             <span class="i-carbon-notification text-17px" />
           </button>
-        </a-badge>
+        </ABadge>
       </a-tooltip>
       <template #content>
         <div class="w-340px sm:w-380px bg-[var(--pf-bg-surface)]">
@@ -131,7 +134,7 @@ function clearCurrent() {
           </div>
         </div>
       </template>
-    </a-popover>
+    </APopover>
   </div>
 </template>
 

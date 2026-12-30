@@ -127,6 +127,7 @@ test.describe('触屏导航', () => {
 
   test('轻触头像打开账户菜单并退出', async ({ page }) => {
     await page.getByRole('button', { name: '打开导航菜单' }).tap()
+    await expect(page.getByRole('button', { name: '消息通知' })).toBeVisible()
     await page.getByRole('button', { name: '账户菜单' }).tap()
     await page.getByText('退出登录', { exact: true }).tap()
     await expect(page).toHaveURL(/#\/login$/)
@@ -168,4 +169,15 @@ test('无首页权限时点击 Logo 返回首个已授权页面', async ({ page 
   await page.goto('/#/profile')
   await page.locator('.pf-sider').getByText('Parfait', { exact: true }).click()
   await expect(page).toHaveURL(/#\/system\/user$/)
+})
+
+test('顶栏通知可切换分类、全部已读和清空', async ({ page }) => {
+  await page.getByRole('button', { name: '消息通知' }).click()
+  await expect(page.getByText('欢迎使用新版 Parfait 后台工作台')).toBeVisible()
+  await page.getByRole('button', { name: '全部已读' }).click()
+  await expect(page.getByRole('button', { name: '全部已读' })).toBeDisabled()
+  await page.locator('.pf-bell-tabs').getByText('待办', { exact: true }).click()
+  await expect(page.getByText('体验用户管理与角色权限联动')).toBeVisible()
+  await page.getByRole('button', { name: '清空列表' }).click()
+  await expect(page.getByText('暂无内容')).toBeVisible()
 })

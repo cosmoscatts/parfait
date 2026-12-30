@@ -8,13 +8,11 @@ import { cloneJson } from '~/utils/object'
 defineOptions({ name: 'RoleModal' })
 
 const {
-  role = {},
-  type = 'add',
+  role,
   saving = false,
   menuTreeData = [],
 } = defineProps<{
   role?: Role
-  type?: 'add' | 'edit'
   saving?: boolean
   menuTreeData?: TreeNodeData[]
 }>()
@@ -24,13 +22,12 @@ const emit = defineEmits<{ 'save-role': [data: Role] }>()
 const formRef = useTemplateRef('formRef')
 const validateTrigger = ref<('change' | 'input' | 'focus' | 'blur')[]>(['change', 'input'])
 const formModel = reactive<Role>({})
-const isAdminRole = computed(() => type === 'edit' && role.builtIn)
+const isAdminRole = computed(() => role?.builtIn)
 
 watch(visible, (open) => {
   if (!open) return
-  const source = type === 'edit' ? role : {}
+  const source = role ?? {}
   Object.assign(formModel, {
-    id: source.id,
     name: source.name ?? '',
     description: source.description ?? '',
     menuIdList: [...(source.menuIdList ?? [])],
@@ -76,16 +73,16 @@ function toggleChecked() {
     unmount-on-close
     :mask-closable="false"
     :ok-loading="saving"
-    :ok-text="type === 'edit' ? t('更新') : t('添加')"
+    :ok-text="role ? t('更新') : t('添加')"
     @ok="handleOk"
     @cancel="!saving && (visible = false)"
   >
     <template #title>
-      {{ type === 'add' ? t('添加角色') : t('编辑角色') }}
+      {{ !role ? t('添加角色') : t('编辑角色') }}
     </template>
 
     <a-alert v-if="isAdminRole" type="info" class="mb-4">
-      {{ t('系统管理员角色须保留全部页面权限；修改其他角色权限后，对应已登录会话将自动失效并要求重新登录。') }}
+      {{ t('系统管理员角色须保留全部页面权限。其他角色的权限变更可能需要重新登录后生效。') }}
     </a-alert>
 
     <a-form ref="formRef" :model="formModel" layout="vertical">

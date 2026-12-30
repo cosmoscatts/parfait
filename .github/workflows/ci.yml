@@ -32,6 +32,20 @@ jobs:
       - run: pnpm check
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e --workers=3
+      - name: Verify standalone starter
+        if: hashFiles('demo/App.vue') != ''
+        run: |
+          if grep -rEl --include='*.js' 'PARFAIT_DEMO_V1|permission-preview|演示账号' dist/assets; then exit 1; fi
+          starter="$RUNNER_TEMP/parfait"
+          rsync -a --exclude={.git,demo,dist,node_modules,test-results} ./ "$starter/"
+          ln -s "$PWD/node_modules" "$starter/node_modules"
+          cd "$starter"
+          pnpm check
+      - name: Build and test the browser demo
+        if: hashFiles('demo/App.vue') != ''
+        run: |
+          pnpm build:demo
+          pnpm test:e2e:demo --workers=3
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/master'
         with:

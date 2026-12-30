@@ -24,3 +24,9 @@ export interface Pagination {
   pageSize: number
   total?: number
 }
+
+export interface ListQuery extends Partial<Pagination> {
+  name?: string
+  createTime?: string[]
+  updateTime?: string[]
+}

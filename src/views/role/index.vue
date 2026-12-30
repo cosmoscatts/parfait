@@ -4,9 +4,9 @@ import { IconFolder, IconLineHeight, IconPlus, IconRefresh, IconSubscribe } from
 
 import { labelOf, t } from '~/i18n'
 import { MenuApi } from '~/server/api/menu'
-import { RoleApi, roleLabel, type RoleQuery } from '~/server/api/role'
+import { RoleApi, type RoleQuery } from '~/server/api/role'
 import { formatDate } from '~/shared/date'
-import type { Menu, Role } from '~/types'
+import type { Menu, Role, RoleRow } from '~/types'
 import { showRequestError } from '~/utils/request'
 
 import { columns as baseColumns } from './columns'
@@ -18,7 +18,7 @@ defineOptions({ name: 'RolePage' })
 
 type TableDensity = 'mini' | 'small' | 'medium' | 'large'
 
-const { records, pagination, loading, search, loadPage, changePageSize, formatRowIndex } = usePagedList<Role, RoleQuery>(RoleApi.fetchRoleList)
+const { records, pagination, loading, search, loadPage, changePageSize, formatRowIndex } = usePagedList<RoleRow, RoleQuery>(RoleApi.fetchRoleList)
 const getBaseFormModel = (): RoleQuery => ({
   name: '',
   createTime: [],
@@ -32,8 +32,7 @@ function resetQuery() {
 search(query.value)
 
 const { saving, modalVisible, submit } = useRecordEditor()
-const modalType = ref<'add' | 'edit'>('add')
-const selectedRole = ref<Role>({})
+const selectedRole = shallowRef<RoleRow>()
 const columns = computed(() => baseColumns.map(column => ({ ...column, title: labelOf(column.title) })))
 const density = ref<TableDensity>('medium')
 
@@ -56,17 +55,16 @@ function toTreeNode(menu: Menu): TreeNodeData {
 
 const loadingMenus = ref(false)
 
-async function showModal(type: 'add' | 'edit', record: Role = {}) {
+async function showModal(record?: RoleRow) {
   if (loadingMenus.value) return
   loadingMenus.value = true
   try {
     const result = await MenuApi.fetchMenuList()
-    if (!result.data) {
+    if (result.code !== 0 || !result.data) {
       Message.error(result.message || t('查询失败'))
       return
     }
     menus.value = result.data
-    modalType.value = type
     selectedRole.value = record
     modalVisible.value = true
   } catch (error) {
@@ -77,20 +75,22 @@ async function showModal(type: 'add' | 'edit', record: Role = {}) {
 }
 
 async function saveRole(data: Role) {
-  const adding = modalType.value === 'add'
-  const save = adding ? RoleApi.addRole : RoleApi.updateRole
-  if (await submit(() => save(data), t('保存成功'))) {
-    await loadPage(adding ? 1 : pagination.current)
+  const record = selectedRole.value
+  const save = record
+    ? () => RoleApi.updateRole({ ...data, id: record.id })
+    : () => RoleApi.addRole(data)
+  if (await submit(save, t('保存成功'))) {
+    await loadPage(record ? pagination.current : 1)
   }
 }
 
-function deleteRole({ id, name }: Role) {
+function deleteRole({ id, name, displayName }: RoleRow) {
   Modal.info({
     title: t('删除确认'),
-    content: t('确定要删除角色「{name}」吗？', { name: name ?? '' }),
+    content: t('确定要删除角色「{name}」吗？', { name: displayName || name || '' }),
     hideCancel: false,
     onOk: async () => {
-      if (await submit(() => RoleApi.deleteRole({ id }), t('删除成功'))) {
+      if (await submit(() => RoleApi.deleteRole(id), t('删除成功'))) {
         await loadPage(pagination.current)
       }
     },
@@ -138,7 +138,7 @@ function deleteRole({ id, name }: Role) {
               </a-doption>
             </template>
           </a-dropdown>
-          <a-button type="primary" size="small" @click="showModal('add')">
+          <a-button type="primary" size="small" @click="showModal()">
             <template #icon>
               <IconPlus />
             </template>
@@ -166,7 +166,7 @@ function deleteRole({ id, name }: Role) {
         </template>
         <template #name="{ record }">
           <div class="flex items-center gap-1.5 min-w-0">
-            <span class="font-medium text-[var(--pf-text-1)] truncate">{{ roleLabel(record.name, record.id) || t('无') }}</span>
+            <span class="font-medium text-[var(--pf-text-1)] truncate">{{ record.displayName || record.name || t('无') }}</span>
             <a-tag v-if="record.builtIn" size="small" color="arcoblue" class="shrink-0">
               {{ t('内置') }}
             </a-tag>
@@ -176,7 +176,7 @@ function deleteRole({ id, name }: Role) {
           </div>
         </template>
         <template #description="{ record }">
-          <span class="text-[var(--pf-text-2)]">{{ roleLabel(record.description, record.id) || '-' }}</span>
+          <span class="text-[var(--pf-text-2)]">{{ record.displayDescription || record.description || '-' }}</span>
         </template>
         <template #menuIdList="{ record }">
           <span class="pf-tabular text-12.5px px-2 py-0.5 rounded bg-[var(--pf-bg-subtle)] text-[var(--pf-text-2)]">
@@ -200,7 +200,7 @@ function deleteRole({ id, name }: Role) {
               size="mini"
               :disabled="record.editable === false"
               class="!px-1"
-              @click="showModal('edit', record)"
+              @click="showModal(record)"
             >
               {{ t('编辑') }}
             </a-button>
@@ -223,7 +223,6 @@ function deleteRole({ id, name }: Role) {
     <FormModal
       v-model:visible="modalVisible"
       :saving="saving"
-      :type="modalType"
       :role="selectedRole"
       :menu-tree-data="menuTreeData"
       @save-role="saveRole"
